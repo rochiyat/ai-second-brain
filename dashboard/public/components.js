@@ -451,6 +451,11 @@ const STATUS_WORDS = { good: 'ok', warn: 'warn', serious: 'at risk', critical: '
 const PROJECT_CAT = {
   'Marketplace': 'cat-1', 'B2C': 'cat-2', 'PIM': 'cat-3', 'Seller Portal': 'cat-4',
   'Example Program': 'cat-5', 'Work ID': 'cat-6', 'Ecommerce': 'cat-7', 'Other': 'cat-8',
+  'LMS BITHEALTH': 'cat-lms', 'AMOR BAKERY': 'cat-amor', 'SIT Widya Cendekia': 'cat-sit',
+  'ERP WICEND': 'cat-sit', 'ERP Wicend': 'cat-sit', 'Wicend': 'cat-sit',
+  'LEARNING IQROLIFE': 'cat-2', 'IQROLIFE': 'cat-2', 'Iqrolife': 'cat-2',
+  'SI KSS': 'cat-3', 'KSS': 'cat-3', 'Si Kss': 'cat-3',
+  'LMS': 'cat-lms', 'AMOR': 'cat-amor', 'SIT': 'cat-sit',
 };
 
 /* Jira prefix routing: ExampleVendor boards vs Work's own instance */
@@ -513,7 +518,7 @@ const Comp = {
     if (STATUS_ICONS[kind]) {
       return `<span class="badge badge--${kind}">${STATUS_ICONS[kind]} ${U.esc(text)}</span>`;
     }
-    if (/^cat-[1-8]$/.test(kind || '')) {
+    if (/^cat-/.test(kind || '')) {
       return `<span class="badge badge--cat badge--${kind}"><span class="badge-dot"></span>${U.esc(text)}</span>`;
     }
     const cls = /^(p0|p1|p2|muted)$/.test(kind || '') ? kind : 'muted';
@@ -621,6 +626,7 @@ const Comp = {
       <select data-field="priority" aria-label="priority">${opt(['P0', 'P1', 'P2'], t.priority)}</select>
       <input type="text" data-field="comment" placeholder="Add a comment…" />
       <button class="action-save">Save</button>
+      <button type="button" class="ticket-edit-btn" data-ticket-id="${U.esc(t.id)}" title="Edit full details">✏️ Edit Full</button>
     </div>`;
   },
 
@@ -688,7 +694,7 @@ const Comp = {
     const badges = [];
     if (t.priority) badges.push(Comp.badge(String(t.priority).toLowerCase(), t.priority));
     if (t.jira_key) badges.push(Comp.jiraChip(t.jira_key));
-    if (t.project) badges.push(Comp.badge(PROJECT_CAT[t.project] || 'cat-8', t.project));
+    if (t.project) badges.push(Comp.badge(PROJECT_CAT[t.project] || (window.projCat ? window.projCat(t.project) : 'cat-8'), t.project));
     if (kids.length) {
       const done = kids.filter(c => ((c && c.ticket) || c || {}).status === 'done').length;
       badges.push(Comp.badge('muted', `${done}/${kids.length} done`));
@@ -704,6 +710,9 @@ const Comp = {
         const kind = due.state === 'overdue' ? 'serious' : due.state === 'today' ? 'warn' : 'muted';
         right = Comp.badge(kind, due.text);
       }
+    }
+    if (t.id) {
+      right += `<button type="button" class="ticket-edit-btn" data-ticket-id="${U.esc(t.id)}" title="Edit ticket">✏️ Edit</button>`;
     }
 
     const dimCls = t.status === 'done' ? ' is-dim' : '';
@@ -816,7 +825,7 @@ const Comp = {
      Status kinds are DELIBERATELY rejected (dataviz rule: status colors
      never carry a series) — anything unknown folds into cat-8. */
   _chartKind(k) {
-    return (/^cat-[1-8]$/.test(k || '') || /^p[0-2]$/.test(k || '')) ? k : 'cat-8';
+    return (/^cat-[a-z0-9_-]+$/.test(k || '') || /^p[0-2]$/.test(k || '')) ? k : 'cat-8';
   },
   _kindCls(k) { return `k-${Comp._chartKind(k)}`; },
   _kindVar(k) { return `var(--${Comp._chartKind(k)})`; },
@@ -1196,14 +1205,15 @@ const Drawer = {
   },
 
   async open(title, relPath) {
-    const body = this._paint(title || relPath,
+    const cleanPath = (relPath || '').replace(/\\/g, '/');
+    const body = this._paint(title || cleanPath,
       `<div class="skeleton"><div class="skeleton-line"></div><div class="skeleton-line w-80"></div><div class="skeleton-line w-60"></div></div>`);
     if (!body) return;
     try {
-      const d = await U.fetchJSON(`/api/file/${encodeURI(relPath)}`);
+      const d = await U.fetchJSON(`/api/file/${encodeURI(cleanPath)}`);
       body.innerHTML = `<div class="md">${U.mdToHtml(d.content || '')}</div>`;
     } catch (err) {
-      body.innerHTML = `<div class="load-error">Could not load ${U.esc(relPath)}: ${U.esc(err.message)}</div>`;
+      body.innerHTML = `<div class="load-error">Could not load ${U.esc(cleanPath)}: ${U.esc(err.message)}</div>`;
     }
   },
 
@@ -1532,6 +1542,18 @@ document.addEventListener('click', async e => {
     return;
   }
 
+  /* Ticket Edit Button -> open Drawer with full ticket editor */
+  const editBtn = e.target.closest('.ticket-edit-btn');
+  if (editBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const tid = editBtn.dataset.ticketId;
+    if (tid && window.openTicketEditor) {
+      window.openTicketEditor(tid);
+    }
+    return;
+  }
+
   const saveBtn = e.target.closest('.action-save');
   if (saveBtn) {
     const bar = saveBtn.closest('.action-bar');
@@ -1598,3 +1620,186 @@ function _runTicks(node) {
 new MutationObserver(muts => {
   for (const m of muts) for (const n of m.addedNodes) _runTicks(n);
 }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* ═══════════════════════════════════════════════════════════════════
+   Ticket Editor Modal / Drawer (Universal full editor)
+   ═══════════════════════════════════════════════════════════════════ */
+window.openTicketEditor = async function (ticketId) {
+  if (!ticketId) return;
+
+  Drawer.openWide(`✏️ Edit Ticket: ${ticketId}`, `
+    <div class="skeleton" style="padding: 16px;">
+      <div class="skeleton-line" style="height: 28px; margin-bottom: 16px;"></div>
+      <div class="skeleton-line w-80" style="margin-bottom: 12px;"></div>
+      <div class="skeleton-line w-60" style="margin-bottom: 12px;"></div>
+      <div class="skeleton-line" style="height: 80px; margin-bottom: 16px;"></div>
+    </div>
+  `);
+
+  let ticket = null;
+  try {
+    const res = await U.fetchJSON(`/api/ticket/${encodeURIComponent(ticketId)}`);
+    ticket = res && res.ticket;
+  } catch (err) {
+    try {
+      const trk = await U.fetchJSON('/api/tracker');
+      ticket = (trk.tickets || []).find(t => t.id === ticketId);
+    } catch (e2) {
+      // fallback failed
+    }
+  }
+
+  if (!ticket) {
+    Drawer.openWide(`✏️ Edit Ticket: ${ticketId}`, `
+      <div class="load-error">Could not load ticket details for ${U.esc(ticketId)}.</div>
+    `);
+    return;
+  }
+
+  const opt = (list, cur) => list.map(v =>
+    `<option value="${v}"${v === cur ? ' selected' : ''}>${v.replace(/_/g, ' ')}</option>`).join('');
+
+  const statusOpts = opt(['todo', 'in_progress', 'blocked', 'waiting', 'done'], ticket.status || 'todo');
+  const prioOpts = opt(['P0', 'P1', 'P2'], ticket.priority || 'P1');
+
+  const knownProjects = [
+    'ERP WICEND',
+    'AMOR BAKERY',
+    'LMS BITHEALTH',
+    'LEARNING IQROLIFE',
+    'SI KSS',
+    'ExampleVendor',
+    'Work Incentives',
+    'Personal',
+    'Other'
+  ];
+
+  const formHtml = `
+    <form class="ticket-edit-form" id="ticket-edit-form" onsubmit="return false;">
+      <div class="form-group">
+        <label class="form-label" for="edit-ticket-title">Title</label>
+        <input type="text" class="form-input" id="edit-ticket-title" value="${U.esc(ticket.title || '')}" required />
+      </div>
+
+      <div class="form-row">
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-status">Status</label>
+          <select class="form-select" id="edit-ticket-status">
+            ${statusOpts}
+          </select>
+        </div>
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-priority">Priority</label>
+          <select class="form-select" id="edit-ticket-priority">
+            ${prioOpts}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-project">Project</label>
+          <input type="text" class="form-input" id="edit-ticket-project" list="project-list" value="${U.esc(ticket.project || '')}" placeholder="Project name" />
+          <datalist id="project-list">
+            ${knownProjects.map(p => `<option value="${U.esc(p)}">`).join('')}
+          </datalist>
+        </div>
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-owner">Owner / Assignee</label>
+          <input type="text" class="form-input" id="edit-ticket-owner" value="${U.esc(ticket.owner || '')}" placeholder="e.g. Rochiyat" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-start-date">Start Date</label>
+          <input type="date" class="form-input" id="edit-ticket-start-date" value="${U.esc(ticket.start_date || '')}" />
+        </div>
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-due">Due Date</label>
+          <input type="date" class="form-input" id="edit-ticket-due" value="${U.esc(ticket.due || '')}" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-jira">Jira Key (Optional)</label>
+          <input type="text" class="form-input" id="edit-ticket-jira" value="${U.esc(ticket.jira_key || '')}" placeholder="e.g. ABC-123" />
+        </div>
+        <div class="col-half form-group">
+          <label class="form-label" for="edit-ticket-initiative">Initiative ID (Optional)</label>
+          <input type="text" class="form-input" id="edit-ticket-initiative" value="${U.esc(ticket.initiative_id || '')}" placeholder="e.g. INIT-BH-1" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-ticket-note">Note / Description</label>
+        <textarea class="form-textarea" id="edit-ticket-note" rows="3" placeholder="Additional notes...">${U.esc(ticket.note || '')}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-ticket-comment">Comment / Change Log Reason (Optional)</label>
+        <input type="text" class="form-input" id="edit-ticket-comment" placeholder="Describe why this change was made..." />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="edit-ticket-save">💾 Save Changes</button>
+        <button type="button" class="btn btn-secondary" id="edit-ticket-cancel">Cancel</button>
+      </div>
+    </form>
+  `;
+
+  Drawer.openWide(`✏️ Edit Ticket: ${ticket.id}`, formHtml);
+
+  const form = document.getElementById('ticket-edit-form');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('edit-ticket-cancel');
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => Drawer.close());
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const saveBtn = document.getElementById('edit-ticket-save');
+    const origText = saveBtn ? saveBtn.textContent : '';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
+
+    const payload = {
+      id: ticket.id,
+      title: document.getElementById('edit-ticket-title').value.trim(),
+      status: document.getElementById('edit-ticket-status').value,
+      priority: document.getElementById('edit-ticket-priority').value,
+      project: document.getElementById('edit-ticket-project').value.trim(),
+      owner: document.getElementById('edit-ticket-owner').value.trim(),
+      start_date: document.getElementById('edit-ticket-start-date').value,
+      due: document.getElementById('edit-ticket-due').value,
+      jira_key: document.getElementById('edit-ticket-jira').value.trim(),
+      initiative_id: document.getElementById('edit-ticket-initiative').value.trim(),
+      note: document.getElementById('edit-ticket-note').value.trim(),
+      comment: document.getElementById('edit-ticket-comment').value.trim(),
+    };
+
+    try {
+      const res = await U.fetchJSON('/api/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      Comp.toast(`Saved ${ticket.id}`, true);
+      Drawer.close();
+      window.dispatchEvent(new CustomEvent('psb:ticket-saved', {
+        detail: { id: ticket.id, ticket: res.ticket || payload }
+      }));
+    } catch (err) {
+      Comp.toast(`Save failed: ${err.message}`, false);
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = origText;
+      }
+    }
+  });
+};

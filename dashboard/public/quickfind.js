@@ -24,17 +24,18 @@
   /* map a ledger status string to one of Comp.badge's semantic kinds */
   function statusKind(status) {
     const s = (status || '').toLowerCase();
-    if (s === 'breached') return 'critical';
-    if (s === 'open' || s === 'pending' || s === '') return 'warn';
+    if (s === 'breached' || s === 'blocked') return 'critical';
+    if (s === 'open' || s === 'pending' || s === 'in_progress' || s === 'waiting') return 'warn';
     if (s === 'answered' || s === 'closed' || s === 'done' || s === 'decided') return 'good';
     return 'muted';
   }
 
-  const KIND_ICON = { commitments: '✅', waiting_on: '⏳', decisions: '⚖️' };
+  const KIND_ICON = { commitments: '✅', waiting_on: '⏳', decisions: '⚖️', tickets: '🎫' };
   const KIND_WORD = {
-    commitments: 'Commitment — the owner owes this',
-    waiting_on: 'Waiting-on — someone else owes the owner',
-    decisions: 'Decision — a call that has to be made',
+    commitments: 'Commitment - the owner owes this',
+    waiting_on: 'Waiting-on - someone else owes the owner',
+    decisions: 'Decision - a call that has to be made',
+    tickets: 'Tracker Ticket - active project task / deliverable',
   };
 
   /* a source link: repo-relative path -> Drawer opener; http(s) -> new tab */
@@ -67,7 +68,7 @@
   /* the detail body: what the item is, who owns it, how it is defined, and its
      timeline. Shared by the collapsed rows and the deep-linked card. */
   function detailBody(r) {
-    const kindLabel = { commitments: "the owner owes", waiting_on: 'Waiting on', decisions: 'Decision' }[r.kind] || '';
+    const kindLabel = { commitments: "the owner owes", waiting_on: 'Waiting on', decisions: 'Decision', tickets: 'Assignee / PIC' }[r.kind] || 'PIC';
     const created = r.created_wib ? `${r.created_wib} (${r.created_ago})` : '';
     let followup = r.followup_wib ? `${r.followup_wib} (${r.followup_ago})` : 'never nudged';
     if (r.nudge_count) followup += ` · ${r.nudge_count}× nudged`;
@@ -76,25 +77,25 @@
       ? `${r.closed_wib} (${r.closed_ago})${r.closed_by ? ' by ' + r.closed_by : ''}` : '';
     const scope = [r.initiative_id, r.portfolio].filter(Boolean).join(' · ');
 
-    /* waiting_on derives both title and context from `what`, so on those records
-       the two are the same string — print it once */
+    /* waiting_on derives both title and context from what, so on those records
+       the two are the same string - print it once */
     const context = (r.context && r.context.trim() !== (r.title || '').trim()) ? r.context : '';
 
     const lines = [
       context ? `<div class="qf-d-context">${U.esc(context)}</div>` : '',
       r.decision ? `<div class="qf-d-context"><strong>Decided:</strong> ${U.esc(r.decision)}</div>` : '',
-      detailLine(kindLabel || 'PIC', r.owner || '—'),
+      detailLine(kindLabel || 'PIC', r.owner || '-'),
       detailLine('Status', r.status || 'open'),
       /* Where this sits in the work tree. 'unfiled' is a real state, not a
          missing value, so it prints rather than being hidden: it means the
          record needs a home and is waiting on the owner to say which. */
       detailLine('Work tree', r.node === 'unfiled'
-        ? 'unfiled — needs a node'
+        ? 'unfiled - needs a node'
         : (r.node_path || r.node || '')),
       detailLine('Project', r.project),
       detailLine('Scope', scope),
-      detailLine('Opened', created),
-      detailLine('Due', r.due),
+      detailLine('Opened / Created', created || r.created_wib),
+      detailLine('Due Date', r.due),
       detailLine('SLA', slaText(r.sla_hours)),
       detailLine('Escalate to', r.escalate_to),
       detailLine('Last follow-up', followup),
@@ -111,15 +112,24 @@
       : '';
 
     const src = r.link ? `<div class="qf-d-src">${sourceLink(r.link)}</div>` : '';
+    const editBtn = r.kind === 'tickets'
+      ? `<div class="qf-d-actions" style="margin-top:12px;"><button class="btn btn--sm btn--primary" onclick="if(window.showEditTicketDrawer) window.showEditTicketDrawer('${U.esc(r.id)}');">✏️ Edit Ticket</button></div>`
+      : '';
 
-    return `<div class="qf-detail">${lines}${notes}${src}</div>`;
+    return `<div class="qf-detail">${lines}${notes}${src}${editBtn}</div>`;
   }
 
   /* the deep-linked record: header + body, open on arrival, plus the permalink
      to hand back to anyone who needs to point at this item again */
   function heroCard(r) {
     const badges = [Comp.badge(statusKind(r.status), r.status || 'open')];
-    if (r.priority) badges.unshift(Comp.badge('p0', 'priority'));
+    if (r.priority) {
+      const p = String(r.priority).toLowerCase();
+      badges.unshift(Comp.badge(p.startsWith('p') ? p : 'p1', String(r.priority)));
+    }
+    if (r.project) {
+      badges.push(Comp.badge(window.projCat ? window.projCat(r.project) : 'cat-8', r.project));
+    }
     return `<div class="qf-hero">
       <div class="qf-hero-head">
         <span class="qf-hero-icon">${KIND_ICON[r.kind] || '🎫'}</span>
@@ -137,17 +147,24 @@
 
   function resultRow(r) {
     const badges = [Comp.badge(statusKind(r.status), r.status || 'open')];
-    if (r.priority) badges.unshift(Comp.badge('p0', 'priority'));
-    // compact meta on the summary line: PIC · due · last follow-up
+    if (r.priority) {
+      const p = String(r.priority).toLowerCase();
+      badges.unshift(Comp.badge(p.startsWith('p') ? p : 'p1', String(r.priority)));
+    }
+    if (r.project) {
+      badges.push(Comp.badge(window.projCat ? window.projCat(r.project) : 'cat-8', r.project));
+    }
+    // compact meta on the summary line: PIC · project · due
     const metaBits = [
       r.owner,
+      r.project,
       r.due ? `due ${r.due}` : '',
       r.followup_wib ? `nudged ${r.followup_ago}` : '',
     ].filter(Boolean).map(U.esc).join(' · ');
     return Comp.listRow({
       key: `qf:${r.id}`,
       icon: KIND_ICON[r.kind] || '🎫',
-      title: `${r.id} — ${r.title || '(no title)'}`,
+      title: `${r.id} - ${r.title || '(no title)'}`,
       badges,
       meta: metaBits,
       expandBody: detailBody(r),
@@ -175,13 +192,13 @@
     if (exact) parts.push(heroCard(exact));
 
     if (!results.length) {
-      const local = /^(com|wait|dec)-\d+$/i.test(q);
+      const local = /^(com|wait|dec|tick)-\d+$/i.test(q);
       parts.push(Comp.emptyState({
-        icon: '🔍', title: `No ledger item matches "${U.esc(q)}"`,
+        icon: '🔍', title: `No ticket or ledger item matches "${U.esc(q)}"`,
         hint: local
-          ? 'That is a local ledger ID with no record behind it — either the ID is wrong, or this checkout is behind origin. Run: python3 .agent/scripts/ledger_sync.py refresh'
-          : (data.jira ? 'Not in the local ledgers — try the Jira link above.'
-            : 'Try a full ID (COM-0284) or a keyword (ExampleVendor, OTP).'),
+          ? 'That is a local ID with no record behind it.'
+          : (data.jira ? 'Not in local tickets - try the Jira link above.'
+            : 'Try a ticket ID (TICK-042, COM-0284) or keywords from the ticket name (remove foto, SPMB, meeting).'),
       }));
     } else if (rest.length) {
       const label = exact

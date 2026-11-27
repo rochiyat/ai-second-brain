@@ -1,0 +1,23 @@
+{
+  "cache_schema": 1,
+  "extra": {},
+  "records": {
+    "claude-code:6b959855-17c5-4530-98f5-7e793d603015": {
+      "backends": [],
+      "detected_at": 1793431480.496622,
+      "entrypoint": "unknown",
+      "hooks": false,
+      "model": "unknown",
+      "platform": "unknown",
+      "repo_root": "D:\\PROJECT\\MYSELF\\HERMES\\BroBri\\ai-second-brain",
+      "run_prefix": "",
+      "run_suffix": "",
+      "runtime": "unknown",
+      "schema": 2,
+      "session_id": "6b959855-17c5-4530-98f5-7e793d603015",
+      "signature": "claude-code:6b959855-17c5-4530-98f5-7e793d603015",
+      "subagents": false,
+      "tier": "unknown"
+    }
+  }
+}

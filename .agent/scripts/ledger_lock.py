@@ -40,10 +40,36 @@ for it. Any new writer to journal/state/*.json must call this too.
 """
 import contextlib
 import errno
-import fcntl
 import os
 import sys
 import time
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
+
+def _flock_ex(fileno):
+    if fcntl:
+        fcntl.flock(fileno, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    elif msvcrt:
+        os.lseek(fileno, 0, os.SEEK_SET)
+        msvcrt.locking(fileno, msvcrt.LK_NBLCK, 1)
+
+def _flock_un(fileno):
+    if fcntl:
+        fcntl.flock(fileno, fcntl.LOCK_UN)
+    elif msvcrt:
+        try:
+            os.lseek(fileno, 0, os.SEEK_SET)
+            msvcrt.locking(fileno, msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
 
 LOCK_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -92,7 +118,7 @@ def ledger_lock(name, timeout=DEFAULT_TIMEOUT, verbose=False):
     waited = False
     while True:
         try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _flock_ex(fh.fileno())
             break
         except OSError as exc:
             if exc.errno not in (errno.EAGAIN, errno.EACCES):
@@ -120,7 +146,7 @@ def ledger_lock(name, timeout=DEFAULT_TIMEOUT, verbose=False):
     finally:
         _HELD.discard(name)
         try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            _flock_un(fh.fileno())
         finally:
             fh.close()
 
@@ -141,7 +167,7 @@ def hold_ledger_lock(name, timeout=DEFAULT_TIMEOUT):
     start = time.time()
     while True:
         try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _flock_ex(fh.fileno())
             break
         except OSError as exc:
             if exc.errno not in (errno.EAGAIN, errno.EACCES):

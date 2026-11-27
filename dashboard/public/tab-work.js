@@ -19,6 +19,12 @@ window.Tabs = window.Tabs || {};
 (function () {
   const state = {
     filter: null,
+    projectFilter: (function () {
+      try { return sessionStorage.getItem('psb.work.projectFilter') || 'all'; } catch { return 'all'; }
+    })(),
+    groupByProject: (function () {
+      try { return sessionStorage.getItem('psb.work.groupByProject') === '1'; } catch { return false; }
+    })(),
     creatingTicket: false,
     tracker: null, trackerError: null,
     portfolio: null, portfolioError: null,
@@ -116,17 +122,21 @@ window.Tabs = window.Tabs || {};
 
   function ticketRow(t, today) {
     const badges = [
-      Comp.badge((t.priority || 'p2').toLowerCase(), t.priority || '—'),
+      Comp.badge((t.priority || 'p2').toLowerCase(), t.priority || '-'),
       Comp.badge(window.projCat(t.project), t.project || 'Other'),
     ];
     if (t.jira_key) badges.push(Comp.jiraChip(t.jira_key));
+    let right = dueBadgeFor(t.due, today) || '';
+    if (t.id) {
+      right += `<button type="button" class="ticket-edit-btn" data-ticket-id="${U.esc(t.id)}" title="Edit ticket">✏️ Edit</button>`;
+    }
     return Comp.listRow({
       key: `t:${t.id}`,
       icon: KIND_ICON[t.kind] || '🎫',
       title: t.title,
       badges,
       meta: t.owner && t.owner !== 'the owner' ? t.owner : '',
-      right: dueBadgeFor(t.due, today),
+      right,
       expandBody: ticketExpandBody(t),
     });
   }
@@ -267,27 +277,133 @@ window.Tabs = window.Tabs || {};
     allTickets.forEach(t => { if (t.parent_id) (byParent[t.parent_id] = byParent[t.parent_id] || []).push(t); });
     const filterKey = state.filter || '';
     const activeFilter = TRACKER_FILTERS.some(f => f.key === filterKey) ? filterKey : '';
+
+    // Set of archived projects (from portfolio + explicit list)
+    const archivedProjectNames = new Set();
+    ((state.portfolio && state.portfolio.teams) || []).forEach(tm => {
+      if (tm.status === 'archived') archivedProjectNames.add((tm.name || '').toLowerCase());
+    });
+    archivedProjectNames.add('amor bakery');
+    const isArchived = t => archivedProjectNames.has((t.project || '').toLowerCase());
+
     /* subtasks (parent_id set) render nested under their parent's taskRow,
-       not as their own flat row */
-    const rows = filterTickets(allTickets, activeFilter, today).filter(t => !t.parent_id);
+       not as their own flat row. Exclude archived projects so Tracker stays active-only! */
+    const rows = filterTickets(allTickets, activeFilter, today).filter(t => !t.parent_id && !isArchived(t));
 
-    const chips = TRACKER_FILTERS.map(f =>
+    // Dynamic project stats under current status filter (active projects only)
+    const projectCounts = {};
+    let totalStatusCount = 0;
+    rows.forEach(t => {
+      totalStatusCount++;
+      const p = t.project || 'Other';
+      projectCounts[p] = (projectCounts[p] || 0) + 1;
+    });
+
+    const KNOWN_PROJECT_ORDER = [
+      'LMS BITHEALTH',
+      'ERP WICEND',
+      'LEARNING IQROLIFE',
+      'SI KSS',
+    ];
+
+    const allProjectNames = new Set();
+    allTickets.forEach(t => {
+      if (t.project && !isArchived(t)) allProjectNames.add(t.project);
+    });
+    const presentProjects = [...allProjectNames];
+    const sortedProjects = [
+      ...KNOWN_PROJECT_ORDER.filter(p => presentProjects.includes(p)),
+      ...presentProjects.filter(p => !KNOWN_PROJECT_ORDER.includes(p) && p !== 'Other').sort(),
+    ];
+    if (presentProjects.includes('Other')) sortedProjects.push('Other');
+
+    const activeProj = (state.projectFilter || 'all').toLowerCase();
+    const visibleRows = activeProj === 'all'
+      ? rows
+      : rows.filter(t => (t.project || 'Other').toLowerCase() === activeProj);
+
+    const statusChips = TRACKER_FILTERS.map(f =>
       `<button class="chip${f.key === activeFilter ? ' is-active' : ''}" data-filter="${U.esc(f.key)}">${U.esc(f.label)}</button>`
-    ).join('') + `<button class="prep-link" data-action="toggle-new-ticket">${state.creatingTicket ? '✕ Cancel' : '+ New ticket'}</button>`;
+    ).join('');
 
-    const rowsHtml = rows.length
-      ? `<div class="rows">${rows.map(t => {
-          const kids = byParent[t.id];
-          return kids && kids.length ? hierarchyTicketRow(t, kids, today) : ticketRow(t, today);
-        }).join('')}</div>`
-      : Comp.emptyState({ icon: '✨', title: 'Nothing here', hint: 'No tickets match this filter.' });
+    const groupToggleBtn = `<button class="chip chip--toggle${state.groupByProject ? ' is-active' : ''}" data-action="toggle-group-project" title="Kelompokkan tiket per project">${state.groupByProject ? '📁 Group by Project: ON' : '📁 Group by Project'}</button>`;
+    const newTicketBtn = `<button class="prep-link" data-action="toggle-new-ticket">${state.creatingTicket ? '✕ Cancel' : '+ New ticket'}</button>`;
+
+    const projectChips = [
+      `<button class="chip chip--proj${activeProj === 'all' ? ' is-active' : ''}" data-project-filter="all">Semua (${totalStatusCount})</button>`,
+      ...sortedProjects.map(p => {
+        const cnt = projectCounts[p] || 0;
+        const isActive = activeProj === p.toLowerCase();
+        const cat = window.projCat(p);
+        return `<button class="chip chip--proj${isActive ? ' is-active' : ''}" data-project-filter="${U.esc(p)}">
+          <span class="badge badge--${cat}" style="background:transparent; border:none; padding:0; display:inline-flex; align-items:center; vertical-align:middle; margin-right:4px;"><span class="badge-dot"></span></span>${U.esc(p)} <span style="opacity:0.75; font-size:10.5px;">(${cnt})</span>
+        </button>`;
+      })
+    ].join('');
+
+    let rowsHtml = '';
+    if (!visibleRows.length) {
+      rowsHtml = Comp.emptyState({ icon: '✨', title: 'Nothing here', hint: 'No tickets match this filter.' });
+    } else if (state.groupByProject) {
+      const groups = new Map();
+      visibleRows.forEach(t => {
+        const p = t.project || 'Other';
+        if (!groups.has(p)) groups.set(p, []);
+        groups.get(p).push(t);
+      });
+
+      const sortedGroupKeys = [...groups.keys()].sort((a, b) => {
+        const idxA = KNOWN_PROJECT_ORDER.indexOf(a);
+        const idxB = KNOWN_PROJECT_ORDER.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        if (a === 'Other') return 1;
+        if (b === 'Other') return -1;
+        return a.localeCompare(b);
+      });
+
+      rowsHtml = sortedGroupKeys.map(projName => {
+        const groupTix = groups.get(projName);
+        const cat = window.projCat(projName);
+        return `<div class="tracker-group">
+          <div class="tracker-group-header">
+            <div class="tracker-group-title">
+              <span class="badge badge--${cat}"><span class="badge-dot"></span><b>${U.esc(projName)}</b></span>
+            </div>
+            <span class="tracker-group-count">${groupTix.length} tiket</span>
+          </div>
+          <div class="rows">${groupTix.map(t => {
+            const kids = byParent[t.id];
+            return kids && kids.length ? hierarchyTicketRow(t, kids, today) : ticketRow(t, today);
+          }).join('')}</div>
+        </div>`;
+      }).join('');
+    } else {
+      rowsHtml = `<div class="rows">${visibleRows.map(t => {
+        const kids = byParent[t.id];
+        return kids && kids.length ? hierarchyTicketRow(t, kids, today) : ticketRow(t, today);
+      }).join('')}</div>`;
+    }
 
     const status = (counts.overdue || 0) > 0 ? 'serious' : ((counts.blocked || 0) > 0 ? 'warn' : null);
     return Comp.card({
       key: 'tracker', icon: '🎫', title: 'Tracker',
       count: `${counts.open ?? 0} open · ${counts.overdue ?? 0} overdue · ${counts.blocked ?? 0} blocked`,
       status,
-      body: `${trackerChartStrip(allTickets)}<div class="chips">${chips}</div>${state.creatingTicket ? newTicketForm() : ''}${rowsHtml}`,
+      body: `${trackerChartStrip(allTickets)}
+        <div class="tracker-toolbar">
+          <div class="tracker-filters-row">
+            <div class="tracker-status-chips">${statusChips}</div>
+            <div class="tracker-actions">${groupToggleBtn}${newTicketBtn}</div>
+          </div>
+          <div class="tracker-project-bar">
+            <span class="tracker-project-label">Project:</span>
+            <div class="chips" style="margin-bottom:0; gap:6px;">${projectChips}</div>
+          </div>
+        </div>
+        ${state.creatingTicket ? newTicketForm() : ''}
+        ${rowsHtml}`,
       open: true,
     });
   }
@@ -346,15 +462,94 @@ window.Tabs = window.Tabs || {};
   function portfolioCard() {
     if (state.portfolioError) return `<div class="load-error">Portfolio unavailable: ${U.esc(state.portfolioError)}</div>`;
     const teams = (state.portfolio && state.portfolio.teams) || [];
-    const atRisk = teams.filter(t => t.health === 'at_risk' || t.health === 'blocked').length;
-    const body = teams.length
-      ? `<div class="grid-cards">${teams.map(teamCard).join('')}</div>`
-      : Comp.emptyState({ icon: '🗂', title: 'No portfolio data yet', hint: (state.portfolio && state.portfolio.note) || '' });
-    const status = teams.some(t => t.health === 'blocked') ? 'serious'
-      : teams.some(t => t.health === 'at_risk') ? 'warn' : (teams.length ? 'good' : null);
+    const activeTeams = teams.filter(t => t.status !== 'archived');
+    const atRisk = activeTeams.filter(t => t.health === 'at_risk' || t.health === 'blocked').length;
+    const body = activeTeams.length
+      ? `<div class="grid-cards">${activeTeams.map(teamCard).join('')}</div>`
+      : Comp.emptyState({ icon: '🗂', title: 'No active portfolio data', hint: (state.portfolio && state.portfolio.note) || '' });
+    const status = activeTeams.some(t => t.health === 'blocked') ? 'serious'
+      : activeTeams.some(t => t.health === 'at_risk') ? 'warn' : (activeTeams.length ? 'good' : null);
     return Comp.card({
       key: 'portfolio', icon: '🗂', title: 'Portfolio',
-      count: `${teams.length} teams · ${atRisk} at risk`, status, body, open: false,
+      count: `${activeTeams.length} active teams · ${atRisk} at risk`, status, body, open: false,
+    });
+  }
+
+  function archivedProjectsCard() {
+    const teams = (state.portfolio && state.portfolio.teams) || [];
+    const archivedFromPort = teams.filter(t => t.status === 'archived');
+    const allTickets = (state.tracker && state.tracker.tickets) || [];
+
+    const archivedList = archivedFromPort.length ? archivedFromPort : [
+      {
+        name: 'AMOR BAKERY',
+        status: 'archived',
+        archived_at: '2026-09-19',
+        archive_reason: 'Selesai tahap prototipe E2E (11 tiket selesai). Manajemen memutuskan hire developer in-house baru untuk pengembangan lanjutan.',
+        doc_path: 'Clients/Amor_Bakery/ARCHIVE_SUMMARY.md',
+        owner: 'Rochiyat'
+      }
+    ];
+
+    const cardsHtml = archivedList.map(proj => {
+      const projTickets = allTickets.filter(t => (t.project || '').toLowerCase() === (proj.name || '').toLowerCase());
+      const doneCount = projTickets.filter(t => t.status === 'done').length;
+
+      const ticketRows = projTickets.map(t => {
+        const lastComment = (t.comments && t.comments.length) ? t.comments[t.comments.length - 1].text : '';
+        return `<div class="row" style="padding: 7px 12px; border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.06)); display: flex; justify-content: space-between; align-items: center;">
+          <div style="flex: 1; padding-right: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-weight: 600; font-size: 12px; font-family: monospace;">${U.esc(t.id)}</span>
+              <span style="font-size: 12.5px; font-weight: 500;">${U.esc(t.title)}</span>
+            </div>
+            ${lastComment ? `<div style="font-size: 11px; opacity: 0.7; margin-top: 3px;">💬 ${U.esc(lastComment)}</div>` : ''}
+          </div>
+          <div style="text-align: right; white-space: nowrap;">
+            <span class="badge badge--good" style="font-size: 11px;">✅ Done</span>
+            <div style="font-size: 10.5px; opacity: 0.6; margin-top: 2px;">${U.esc(t.closed_at || t.due || '')}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const docPath = proj.doc_path || 'Clients/Amor_Bakery/ARCHIVE_SUMMARY.md';
+      const reason = proj.archive_reason || 'Selesai tahap prototipe E2E. Manajemen merekrut developer in-house baru.';
+
+      return `<div class="card card--archived" style="background: var(--bg-card, rgba(255,255,255,0.02)); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 8px; padding: 14px; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+          <div>
+            <h4 style="margin: 0 0 4px 0; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+              <span>📦 ${U.esc(proj.name)}</span>
+              <span class="badge badge--muted" style="font-size: 11px;">Archived</span>
+            </h4>
+            <div style="font-size: 11.5px; color: var(--text-muted, #888);">Diarsipkan: <b>${U.esc(proj.archived_at || '19 Sep 2026')}</b> · Owner: ${U.esc(proj.owner || 'Rochiyat')}</div>
+          </div>
+          <button type="button" class="prep-link" data-drawer-path="${U.esc(docPath)}" data-drawer-title="Archive Summary: ${U.esc(proj.name)}" style="font-size: 12px; padding: 4px 10px; cursor: pointer;">
+            📄 Buka Ringkasan Arsip
+          </button>
+        </div>
+        <p style="font-size: 12.5px; margin: 8px 0 12px 0; line-height: 1.45; color: var(--text-secondary, #ccc);">
+          ${U.esc(reason)}
+        </p>
+        <details style="margin-top: 8px; font-size: 12px;">
+          <summary style="cursor: pointer; font-weight: 600; color: var(--accent, #38bdf8); padding: 4px 0;">
+            📜 Lihat Task History (${doneCount}/${projTickets.length} tiket selesai)
+          </summary>
+          <div style="margin-top: 8px; background: var(--bg-subtle, rgba(0,0,0,0.2)); border: 1px solid var(--border-subtle, rgba(255,255,255,0.05)); border-radius: 6px; max-height: 320px; overflow-y: auto;">
+            ${ticketRows || '<div style="padding:10px; opacity:0.6;">Tidak ada tiket tercatat.</div>'}
+          </div>
+        </details>
+      </div>`;
+    }).join('');
+
+    return Comp.card({
+      key: 'archived-projects',
+      icon: '📦',
+      title: 'Archived Projects',
+      count: `${archivedList.length} project terarsip`,
+      status: 'muted',
+      body: cardsHtml,
+      open: true,
     });
   }
 
@@ -1029,6 +1224,7 @@ window.Tabs = window.Tabs || {};
       ${trackerCard()}
       ${workTreeCard()}
       ${portfolioCard()}
+      ${archivedProjectsCard()}
       ${decisionsCard()}
       ${commitmentsCard()}
       ${peopleCard()}
@@ -1146,6 +1342,23 @@ window.Tabs = window.Tabs || {};
       location.hash = f ? `#work/${f}` : '#work';
       return;
     }
+
+    const pChip = e.target.closest('[data-project-filter]');
+    if (pChip) {
+      state.projectFilter = pChip.dataset.projectFilter;
+      try { sessionStorage.setItem('psb.work.projectFilter', state.projectFilter); } catch {}
+      render();
+      return;
+    }
+
+    const groupToggle = e.target.closest('[data-action="toggle-group-project"]');
+    if (groupToggle) {
+      state.groupByProject = !state.groupByProject;
+      try { sessionStorage.setItem('psb.work.groupByProject', state.groupByProject ? '1' : '0'); } catch {}
+      render();
+      return;
+    }
+
     const toggleBtn = e.target.closest('[data-action="toggle-new-ticket"]');
     if (toggleBtn) { state.creatingTicket = !state.creatingTicket; render(); return; }
 
@@ -1157,6 +1370,13 @@ window.Tabs = window.Tabs || {};
 
     const dropBtn = e.target.closest('[data-action="commitment-drop"]');
     if (dropBtn) { commitmentAction(dropBtn.dataset.id, 'drop'); return; }
+  });
+
+  window.addEventListener('psb:ticket-saved', () => {
+    const hash = location.hash || '';
+    if (hash.startsWith('#work')) {
+      load(state.filter);
+    }
   });
 
   window.Tabs.work = { load };

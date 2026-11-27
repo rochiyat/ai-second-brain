@@ -21,6 +21,8 @@ credentials.json
 .figma_token
 .linkedin_cookie
 *.token
+browser_profile/
+browser_profile_*/
 
 # Your own brain. install.sh copies CLAUDE.md.template here and it becomes
 # personal from the first edit. The template itself stays tracked.

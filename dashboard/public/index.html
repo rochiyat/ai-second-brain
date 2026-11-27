@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <title>PSB Dashboard</title>
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('psb.theme');
+        if (saved) {
+          document.documentElement.setAttribute('data-theme', saved);
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
@@ -19,12 +31,16 @@
         <div class="quickfind" id="quickfind">
           <span class="quickfind-icon">🔎</span>
           <input type="search" id="quickfind-input" class="quickfind-input"
-                 placeholder="Find ticket… COM-0284 / WAIT- / ABC-123"
+                 placeholder="Find ticket by ID or name... e.g. TICK-042, remove foto, SPMB"
                  autocomplete="off" spellcheck="false" />
           <kbd class="quickfind-kbd">/</kbd>
         </div>
         <span id="app-updated"></span>
         <button class="btn-refresh" id="btn-refresh" title="Refresh now">↻ Refresh</button>
+        <button class="btn-theme-toggle" id="btn-theme-toggle" title="Switch to Light mode" aria-label="Toggle Theme">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-text">Dark</span>
+        </button>
       </div>
     </header>
 
@@ -35,6 +51,9 @@
       <button class="tab-btn" data-tab="meetings">🎥 Meetings</button>
       <button class="tab-btn" data-tab="hours">⏱ Hours</button>
       <button class="tab-btn" data-tab="system">⚙ System<span class="tab-dot"></span></button>
+      <button class="tab-btn" data-tab="calendar">📅 Calendar</button>
+      <button class="tab-btn" data-tab="ideas">💡 Ide</button>
+      <button class="tab-btn" data-tab="social">📱 Sosial Media</button>
     </nav>
 
     <main>
@@ -44,6 +63,9 @@
       <section class="tab-panel" id="tab-meetings"></section>
       <section class="tab-panel" id="tab-hours"></section>
       <section class="tab-panel" id="tab-system"></section>
+      <section class="tab-panel" id="tab-calendar"></section>
+      <section class="tab-panel" id="tab-ideas"></section>
+      <section class="tab-panel" id="tab-social"></section>
     </main>
 
   </div>
@@ -59,6 +81,9 @@
   <script src="tab-meetings.js" defer></script>
   <script src="tab-hours.js" defer></script>
   <script src="tab-system.js" defer></script>
+  <script src="tab-calendar.js" defer></script>
+  <script src="tab-ideas.js" defer></script>
+  <script src="tab-social.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

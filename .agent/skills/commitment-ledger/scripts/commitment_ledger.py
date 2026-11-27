@@ -43,6 +43,13 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+if sys.platform == 'win32':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
+
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 STATE_PATH = os.path.join(BASE_DIR, 'journal', 'state', 'commitments.json')
 TOKEN_ENV = os.path.join(BASE_DIR, '.agent', 'skills', 'slack-connector', 'token.env')

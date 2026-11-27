@@ -18,9 +18,12 @@ def _flow():
     f.redirect_uri = REDIRECT
     return f
 
-def auth_url():
+def auth_url(login_hint=None):
     f = _flow()
-    url, _ = f.authorization_url(prompt='consent', access_type='offline')
+    extra = {'prompt': 'consent', 'access_type': 'offline'}
+    if login_hint:
+        extra['login_hint'] = login_hint
+    url, _ = f.authorization_url(**extra)
     with open(STATE_FILE, 'w') as s:
         json.dump({'code_verifier': f.code_verifier}, s)
     print(url)
@@ -28,6 +31,12 @@ def auth_url():
 def auth_save(code):
     if not os.path.exists(STATE_FILE):
         print("ERROR: run auth-url first (no PKCE state saved)."); sys.exit(1)
+    code = (code or '').strip().strip('"').strip("'")
+    if code.startswith('http'):
+        from urllib.parse import urlparse, parse_qs
+        code = (parse_qs(urlparse(code).query).get('code') or [''])[0]
+    if not code:
+        print("ERROR: no code found in what was provided."); sys.exit(1)
     verifier = json.load(open(STATE_FILE)).get('code_verifier')
     f = _flow()
     f.code_verifier = verifier
@@ -40,9 +49,10 @@ def auth_save(code):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest='cmd')
-    sub.add_parser('auth-url')
+    au = sub.add_parser('auth-url')
+    au.add_argument('--login-hint', default=None)
     sv = sub.add_parser('auth-save'); sv.add_argument('--code', required=True)
     a = p.parse_args()
-    if a.cmd == 'auth-url': auth_url()
+    if a.cmd == 'auth-url': auth_url(a.login_hint)
     elif a.cmd == 'auth-save': auth_save(a.code)
     else: p.print_help()

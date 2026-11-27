@@ -34,6 +34,16 @@ State: journal/state/premeeting.json
 Cards: journal/premeeting/<YYYY-MM-DD>/<HHMM>_<slug>.md
 """
 
+import sys
+import urllib.parse
+from datetime import datetime, timezone, timedelta
+
+if sys.platform == 'win32':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
 import argparse
 import datetime
 import json
@@ -152,7 +162,8 @@ def fetch_calendar_events():
     The `timeout` binary is GNU coreutils and not present on stock macOS, so
     only prepend it when available; subprocess.run's own timeout still bounds
     the call either way."""
-    cmd = ([shutil.which('timeout'), '180s'] if shutil.which('timeout') else []) + \
+    has_gnu_timeout = shutil.which('timeout') and os.name != 'nt'
+    cmd = ([shutil.which('timeout'), '180s'] if has_gnu_timeout else []) + \
           [sys.executable, GCAL_SCRIPT, 'list',
            '--days-back', '0', '--days-forward', '1', '--profile', 'work', '--json']
     try:
@@ -480,12 +491,12 @@ def build_card(event, people, tickets, registry, mention_items, decisions,
     tix = related_tickets(event, tickets)
 
     lines = []
-    lines.append(f'# {time_wib} WIB — {title}')
+    lines.append(f'# {time_wib} WIB - {title}')
     lines.append('')
     if meeting_portfolios:
         lines.append(f"**Portfolio:** {', '.join(sorted(meeting_portfolios))}")
     else:
-        lines.append('**Portfolio:** unclassified — items below are NOT filtered by portfolio')
+        lines.append('**Portfolio:** unclassified - items below are NOT filtered by portfolio')
     lines.append('')
     lines.append('## Attendees')
     if attendee_display:
@@ -499,7 +510,7 @@ def build_card(event, people, tickets, registry, mention_items, decisions,
     lines.append('## Last time we met')
     if fathom_hit:
         title_str = fathom_hit.get('matched_meeting') or fathom_hit.get('raw_title') or '(untitled)'
-        lines.append(f"- {fathom_hit.get('date_wib', '?')} — {title_str} "
+        lines.append(f"- {fathom_hit.get('date_wib', '?')} - {title_str} "
                       f"([Fathom]({fathom_hit.get('fathom_url', '')}))")
     else:
         lines.append('- No prior meeting matched.')
@@ -684,7 +695,7 @@ def cmd_generate(args):
                                         user_names=user_names, channel_names=channel_names)
             fpath = os.path.join(day_dir, fname)
             tmp = fpath + '.tmp'
-            with open(tmp, 'w') as f:
+            with open(tmp, 'w', encoding='utf-8') as f:
                 f.write(content)
             os.replace(tmp, fpath)
             written.append({'file': os.path.join('journal', 'premeeting', target_date, fname), **meta})
@@ -712,7 +723,7 @@ def cmd_report(args):
     if not entry or not entry.get('cards'):
         print(f'No pre-meeting cards for {target_date}. Run `generate` first.')
         return
-    print(f'## 📋 Pre-meeting cards — {target_date} ({len(entry["cards"])})\n')
+    print(f'## 📋 Pre-meeting cards - {target_date} ({len(entry["cards"])})\n')
     for c in entry['cards']:
         flags = []
         if c.get('n_decisions'):
@@ -725,9 +736,9 @@ def cmd_report(args):
             flags.append(f"{c['n_they_owe']} they owe")
         if c.get('n_tickets'):
             flags.append(f"{c['n_tickets']} related ticket(s)")
-        flag_str = f" — {', '.join(flags)}" if flags else ''
+        flag_str = f" - {', '.join(flags)}" if flags else ''
         attendees_str = ', '.join(c.get('attendee_slugs', [])) or 'unresolved attendees'
-        print(f"- **{c['time_wib']}** {c['title']} ({attendees_str}){flag_str} — [{c['file']}]({c['file']})")
+        print(f"- **{c['time_wib']}** {c['title']} ({attendees_str}){flag_str} - [{c['file']}]({c['file']})")
 
 def main():
     p = argparse.ArgumentParser(description='Pre-meeting brief cards (mechanical join, no LLM)')

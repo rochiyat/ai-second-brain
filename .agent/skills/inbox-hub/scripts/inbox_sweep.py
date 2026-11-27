@@ -40,6 +40,12 @@ import sys
 import time
 from datetime import datetime, timezone, timedelta
 
+if sys.stdout.encoding != 'utf-8':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '..', '..'))
 STATE_PATH = os.path.join(BASE_DIR, 'journal', 'state', 'inbox.json')
@@ -274,6 +280,8 @@ def harvest_slack():
     """Mirror OPEN mention-ledger items GROUPED PER CONVERSATION — one inbox item
     per DM partner / channel thread / standalone message, never one row per
     message. The ledger is the Slack SSOT — we only read it."""
+    if not os.path.exists(MENTION_LEDGER_PATH):
+        return {}, 'Slack not configured (disabled)'
     try:
         with open(MENTION_LEDGER_PATH, encoding='utf-8') as fh:
             ledger = json.load(fh)
@@ -420,7 +428,7 @@ def harvest_gdoc():
     return {}, 'stub — GDoc comment mentions land in phase 2 (Drive comments API)'
 
 def harvest_jira():
-    return {}, 'stub — Jira comment mentions land in phase 2 (jira-connector)'
+    return {}, 'Jira not in use (tracked via Google Sheets)'
 
 # ------------------------------------------------------------------ sweep --
 
@@ -489,8 +497,8 @@ def cmd_sweep(_args):
                  last_sweep_wib=datetime.now(WIB).isoformat(timespec='seconds'))
     save_state(state)
     n_open = sum(1 for i in merged.values() if i['status'] == 'open')
-    print(f'sweep: {len(merged)} items ({n_open} open) — '
-          + ', '.join(f"{n}:{s['n']}{'✓' if s['ok'] else '✗'}" for n, s in sources.items()))
+    print(f'sweep: {len(merged)} items ({n_open} open) - '
+          + ', '.join(f"{n}:{s['n']}{'[ok]' if s['ok'] else '[x]'}" for n, s in sources.items()))
 
 # ---------------------------------------------------------------- actions --
 

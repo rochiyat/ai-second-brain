@@ -54,7 +54,6 @@ Safety
 
 import argparse
 import contextlib
-import fcntl
 import hashlib
 import json
 import os
@@ -62,6 +61,33 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
+
+def _bg_flock_ex(fileno):
+    if fcntl:
+        fcntl.flock(fileno, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    elif msvcrt:
+        os.lseek(fileno, 0, os.SEEK_SET)
+        msvcrt.locking(fileno, msvcrt.LK_NBLCK, 1)
+
+def _bg_flock_un(fileno):
+    if fcntl:
+        fcntl.flock(fileno, fcntl.LOCK_UN)
+    elif msvcrt:
+        try:
+            os.lseek(fileno, 0, os.SEEK_SET)
+            msvcrt.locking(fileno, msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 STATE_DIR = os.path.join(BASE_DIR, 'journal', 'state')
@@ -1127,7 +1153,7 @@ def bg_lock():
         return
     try:
         try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _bg_flock_ex(fh.fileno())
         except OSError:
             yield False
             return
@@ -1135,7 +1161,7 @@ def bg_lock():
             yield True
         finally:
             try:
-                fcntl.flock(fh, fcntl.LOCK_UN)
+                _bg_flock_un(fh.fileno())
             except OSError:
                 pass
     finally:

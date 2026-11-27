@@ -75,7 +75,7 @@ function canRender(container) {
    record, owned by quickfind.js, which opens it in the Drawer over whatever
    tab is already showing. Routing it as a tab would throw the owner back to Today
    every time he clicked a WAIT- link from another tab. ── */
-const TAB_NAMES = ['today', 'inbox', 'work', 'meetings', 'hours', 'system'];
+const TAB_NAMES = ['today', 'inbox', 'work', 'meetings', 'hours', 'system', 'calendar', 'ideas', 'social'];
 
 function parseHash() {
   const h = (location.hash || '#today').replace(/^#/, '');
@@ -173,6 +173,39 @@ async function refreshOverview(manual = false) {
    excluded server-side (they render muted on the Routines card, so they
    never pin the dot). Freshness 'dead' alone is NOT used: one
    knowingly-dead source would pin the dot on forever. */
+function getTheme() {
+  return document.documentElement.getAttribute('data-theme') || 'dark';
+}
+
+function updateThemeToggle() {
+  const btn = $id('btn-theme-toggle');
+  if (!btn) return;
+  const isLight = getTheme() === 'light';
+  const icon = btn.querySelector('.theme-icon');
+  const text = btn.querySelector('.theme-text');
+  if (icon) icon.textContent = isLight ? '☀️' : '🌙';
+  if (text) text.textContent = isLight ? 'Light' : 'Dark';
+  btn.title = isLight ? 'Switch to Dark mode' : 'Switch to Light mode';
+  btn.setAttribute('aria-label', btn.title);
+}
+
+function setTheme(theme) {
+  const target = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', target);
+  try {
+    localStorage.setItem('psb.theme', target);
+  } catch (e) {}
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.content = target;
+  updateThemeToggle();
+}
+
+function toggleTheme() {
+  const current = getTheme();
+  const next = current === 'light' ? 'dark' : 'light';
+  setTheme(next);
+}
+
 function updateChrome() {
   const now = new Date();
   $id('app-date').textContent = now.toLocaleDateString('en-GB',
@@ -183,6 +216,7 @@ function updateChrome() {
   const failing = (App.overview?.heartbeat?.fail || 0) > 0;
   document.querySelector('.tab-btn[data-tab="system"]')
     ?.classList.toggle('has-alert', failing);
+  updateThemeToggle();
 }
 
 /* ═══════════════════════════════════════════
@@ -192,11 +226,16 @@ function updateChrome() {
 /* project name → fixed categorical slot (never cycled) */
 function projCat(project) {
   const p = (project || '').toLowerCase();
+  if (p.includes('lms') || p.includes('bithealth')) return 'cat-lms';
+  if (p.includes('amor') || p.includes('bakery')) return 'cat-amor';
+  if (p.includes('sit') || p.includes('widya') || p.includes('cendekia') || p.includes('wicend')) return 'cat-sit';
+  if (p.includes('iqro') || p.includes('iqrolife')) return 'cat-2';
+  if (p.includes('kss')) return 'cat-3';
   if (p.includes('marketplace')) return 'cat-1';
   if (p.includes('b2c') || p.includes('superapp') || p.includes('super app')) return 'cat-2';
   if (p.includes('pim')) return 'cat-3';
   if (p.includes('seller')) return 'cat-4';
-  if (p.includes('ExampleProgram') || p.includes('exampleco')) return 'cat-5';
+  if (p.includes('exampleprogram') || p.includes('exampleco')) return 'cat-5';
   if (p.includes('work id')) return 'cat-6';
   if (p.includes('ecom')) return 'cat-7';
   return 'cat-8';
@@ -802,19 +841,20 @@ function ticketRow(t, today) {
   const expandBody =
     (t.note ? `<p class="row-note">${U.esc(t.note)}</p>` : '') +
     (refs ? `<p class="row-note">Referensi: ${refs}</p>` : '') +
-    `<p class="comment-item"><b>${U.esc(t.id)}</b> · owner: <b>${U.esc(t.owner || '—')}</b> · ${U.esc(t.kind || '')} · ${U.esc(t.status || '')}</p>` +
+    `<p class="comment-item"><b>${U.esc(t.id)}</b> · owner: <b>${U.esc(t.owner || '-')}</b> · ${U.esc(t.kind || '')} · ${U.esc(t.status || '')}</p>` +
     (comments ? `<div class="comment-list">${comments}</div>` : '') +
     Comp.actionBar(t);
+  const right = (dueBadge || '') + (t.id ? `<button type="button" class="ticket-edit-btn" data-ticket-id="${U.esc(t.id)}" title="Edit ticket">✏️ Edit</button>` : '');
   return Comp.listRow({
     key: `t:${t.id}`,
     icon: t.kind === 'delegated' ? '👤' : t.kind === 'outbound' ? '📨' : '🎫',
     title: t.title,
     badges: [
-      Comp.badge((t.priority || 'p2').toLowerCase(), t.priority || '—'),
+      Comp.badge((t.priority || 'p2').toLowerCase(), t.priority || '-'),
       Comp.badge(projCat(t.project), t.project || 'Other'),
     ],
     meta: t.owner && t.owner !== 'the owner' ? t.owner : '',
-    right: dueBadge,
+    right,
     expandBody,
   });
 }
@@ -913,6 +953,10 @@ function boot() {
     App.calendarAt = 0;                       // force calendar refetch too
     refreshOverview(true);
     if (App.activeTab === 'today') ensureCalendar();
+  });
+
+  $id('btn-theme-toggle')?.addEventListener('click', () => {
+    toggleTheme();
   });
 
   /* ActionBar saves (components.js emits this) → targeted refetch */

@@ -22,6 +22,13 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode, unquote, urlsplit, parse_qs
 
+if sys.stdout.encoding != 'utf-8':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except AttributeError:
+        pass
+
 PORT = int(os.environ.get('DASHBOARD_PORT', '3737'))
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -53,6 +60,8 @@ DECISIONS_PATH = BASE_DIR / 'journal' / 'state' / 'decisions.json'
 COMMITMENTS_PATH = BASE_DIR / 'journal' / 'state' / 'commitments.json'
 WAITING_ON_PATH = BASE_DIR / 'journal' / 'state' / 'waiting_on.json'
 OUTCOMES_PATH = BASE_DIR / 'journal' / 'state' / 'outcomes.json'
+IDEAS_PATH = BASE_DIR / 'journal' / 'state' / 'ideas.json'
+SOCIAL_MEDIA_PATH = BASE_DIR / 'journal' / 'state' / 'social_media.json'
 PEOPLE_PATH = BASE_DIR / 'journal' / 'state' / 'people.json'
 PEOPLE_DIR = CLIENTS_DIR / 'Work' / 'People'
 PREMEETING_STATE_PATH = BASE_DIR / 'journal' / 'state' / 'premeeting.json'
@@ -963,6 +972,9 @@ def _active_recorder_backend():
     Deliberately NOT inferred from "which port answers": both can be up at once
     (vexa is the rollback path), so liveness cannot identify the owner.
     """
+    if sys.platform == 'win32' or not shutil.which('crontab'):
+        return 'local', 'Windows host (standby / local recorder mode)'
+
     try:
         r = subprocess.run(['crontab', '-l'], capture_output=True, text=True, timeout=10)
         if r.returncode != 0:
@@ -1165,6 +1177,18 @@ def _probe_vexa():
         _probe_meetbot(out)
     elif backend == 'vexa':
         _probe_vexa_stack(out)
+    elif backend == 'local':
+        out['checks']['service'] = {
+            'ok': True,
+            'label': 'Recorder mode',
+            'detail': 'Local / Standby'
+        }
+        out['checks']['cron'] = {
+            'ok': True,
+            'label': 'Bot auto-join',
+            'detail': 'standby (Windows)'
+        }
+        out['overall'] = 'standby'
     else:
         # Cannot identify the recorder -> refuse to render a verdict about it.
         # Anything else here is a false-clean monitor.
@@ -1238,7 +1262,7 @@ def _fetch_work_calendar(days_back=1, days_forward=7):
     import subprocess
     try:
         proc = subprocess.run(
-            ['python3', '.agent/skills/google-calendar-connector/gcal_manager.py',
+            [sys.executable, '.agent/skills/google-calendar-connector/gcal_manager.py',
              'list', '--profile', 'work', '--json',
              '--days-back', str(days_back), '--days-forward', str(days_forward)],
             cwd=str(BASE_DIR), capture_output=True, text=True, timeout=70)
@@ -1531,6 +1555,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._handle_get_activity_spark()
         elif self.path == '/api/tracker':
             self._handle_get_tracker()
+        elif self.path.startswith('/api/ticket/'):
+            self._handle_get_single_ticket()
         elif self.path == '/api/followups':
             self._handle_get_followups()
         elif self.path == '/api/insights':
@@ -1586,6 +1612,10 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._handle_get_briefing()
         elif self.path == '/api/progress':
             self._handle_get_progress()
+        elif self.path == '/api/ideas':
+            self._handle_get_ideas()
+        elif self.path == '/api/social-media':
+            self._handle_get_social_media()
         else:
             super().do_GET()
 
@@ -1690,6 +1720,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._handle_post_inbox_send_token()
         elif self.path == '/api/inbox-send':
             self._handle_post_inbox_send()
+        elif self.path == '/api/ideas':
+            self._handle_post_ideas()
         else:
             self.send_error(404, 'Not Found')
 
@@ -1776,7 +1808,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 json.loads(open(tmp, encoding='utf-8').read())
                 os.replace(tmp, TICKETS_PATH)
                 try:
-                    subprocess.run(['python3', '.agent/scripts/activity_log.py', '--actor', 'owner',
+                    subprocess.run([sys.executable, '.agent/scripts/activity_log.py', '--actor', 'owner',
                                     '--action', 'ticket_create', '--project', t.get('project', 'Other'),
                                     '--target', tid, '--summary', f"created {tid}: {t['title'][:80]}"],
                                    cwd=str(BASE_DIR), capture_output=True, text=True, timeout=10)
@@ -1787,7 +1819,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 self._send_json(200, json.dumps({'ok': True, 'id': tid, 'ticket': t, 'created': True}))
                 return
             changes = []
-            for field in ('status', 'priority', 'note', 'project'):
+            for field in ('title', 'status', 'priority', 'owner', 'due', 'start_date', 'note', 'project'):
                 if field in body and body[field] is not None and body[field] != t.get(field):
                     changes.append(f"{field} {t.get(field)} to {body[field]}")
                     t[field] = body[field]
@@ -1820,7 +1852,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             if comment:
                 summary += f" | reason: {comment[:120]}"
             try:
-                subprocess.run(['python3', '.agent/scripts/activity_log.py', '--actor', 'owner',
+                subprocess.run([sys.executable, '.agent/scripts/activity_log.py', '--actor', 'owner',
                                 '--action', 'ticket_edit', '--project', t.get('project', 'Other'),
                                 '--target', tid, '--summary', summary],
                                cwd=str(BASE_DIR), capture_output=True, text=True, timeout=10)
@@ -1878,7 +1910,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def _handle_get_file(self):
         """Read a file from the Clients directory (for detail view)."""
         try:
-            rel_path = unquote(self.path.replace('/api/file/', '', 1))
+            rel_path = unquote(self.path.replace('/api/file/', '', 1)).replace('\\', '/')
             
             # Detect if path is already relative to BASE_DIR (includes 'scratch/', 'Clients/'
             # or the premeeting cards dir)
@@ -1901,7 +1933,10 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 self._send_json(404, json.dumps({'error': 'File not found'}))
                 return
 
-            content = file_path.read_text(encoding='utf-8')
+            try:
+                content = file_path.read_text(encoding='utf-8')
+            except UnicodeDecodeError:
+                content = file_path.read_text(encoding='windows-1252', errors='replace')
             # AI drafts: rewrite raw Slack UIDs (<@U…> / bare U…) to real names so
             # old drafts written before the name-resolution rules stay readable
             if str(file_path).startswith(str(AI_DRAFTS_DIR.resolve())):
@@ -2316,6 +2351,19 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         except Exception as e:
             self._send_json(500, json.dumps({'error': 'Failed to read tracker', 'details': str(e)}))
 
+    def _handle_get_single_ticket(self):
+        """Fetch a single ticket by id from tickets.json."""
+        try:
+            tid = self.path.split('/api/ticket/', 1)[1].split('?')[0]
+            tickets = self._load_tickets() or []
+            t = next((x for x in tickets if x.get('id') == tid), None)
+            if not t:
+                self._send_json(404, json.dumps({'error': f'ticket {tid} not found'}))
+                return
+            self._send_json(200, json.dumps({'ticket': t}))
+        except Exception as e:
+            self._send_json(500, json.dumps({'error': 'Failed to get ticket', 'details': str(e)}))
+
     def _handle_get_followups(self):
         """Three actionable follow-up groups from tickets.json."""
         try:
@@ -2341,26 +2389,69 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._send_json(500, json.dumps({'error': 'Failed to read insights', 'details': str(e)}))
 
     def _handle_get_meetings(self):
-        """Insights tab: recent meetings from journal/fathom_registry.json (structured)."""
+        """Insights / Meetings tab: recent meetings from journal/fathom_registry.json + local MOMs."""
         try:
             path = BASE_DIR / 'journal' / 'fathom_registry.json'
             rows = []
+            seen_moms = set()
             if path.exists():
-                reg = json.loads(path.read_text(encoding='utf-8'))
-                items = reg.values() if isinstance(reg, dict) else reg
-                for r in items:
-                    rows.append({
-                        'date': r.get('date_wib', ''), 'time': r.get('time_wib', ''),
-                        'meeting': r.get('matched_meeting') or r.get('raw_title', '(untitled)'),
-                        'client': r.get('client', ''), 'project': r.get('project', ''),
-                        'duration': r.get('duration', ''), 'url': r.get('fathom_url', ''),
-                    })
-            rows.sort(key=lambda x: (x['date'], x['time']), reverse=True)
-            # Dedupe the same meeting captured twice: Fathom + the Vexa/local bot
-            # land as SEPARATE registry entries (same WIB date + title, start
-            # within minutes, one usually missing fathom_url). Rows merge into
-            # one: url from whichever capture has it, longest duration wins.
-            # Same-title meetings >20 min apart stay separate (a real re-run).
+                try:
+                    reg = json.loads(path.read_text(encoding='utf-8'))
+                    items = reg.values() if isinstance(reg, dict) else reg
+                    for r in items:
+                        mom_p = r.get('mom_path') or ''
+                        if mom_p:
+                            seen_moms.add(Path(mom_p).name)
+                        rows.append({
+                            'date': r.get('date_wib', ''),
+                            'time': r.get('time_wib', ''),
+                            'meeting': r.get('matched_meeting') or r.get('raw_title', '(untitled)'),
+                            'client': r.get('client', ''),
+                            'project': r.get('project', ''),
+                            'duration': r.get('duration', ''),
+                            'url': r.get('fathom_url', ''),
+                            'source': r.get('source', 'Recording'),
+                            'mom_path': mom_p,
+                        })
+                except Exception:
+                    pass
+
+            # Auto-harvest MOM files from Clients/*/meetings/*.md
+            for meet_dir in CLIENTS_DIR.glob('*/meetings'):
+                for f in meet_dir.glob('*.md'):
+                    if f.name in seen_moms:
+                        continue
+                    try:
+                        content = f.read_text(encoding='utf-8')
+                        m_title = re.search(r'^#\s+(?:MOM:\s*)?(.+)$', content, re.MULTILINE)
+                        title = m_title.group(1).strip() if m_title else f.stem.replace('_', ' ')
+                        m_date = re.search(r'\|\s*Date\s*\|\s*([0-9]{4}-[0-9]{2}-[0-9]{2})\s*\|', content, re.IGNORECASE)
+                        date_str = m_date.group(1) if m_date else ''
+                        if not date_str and len(f.name) >= 10 and f.name[:10].replace('-', '').isdigit():
+                            date_str = f.name[:10]
+                        m_time = re.search(r'\|\s*Time\s*\|\s*([0-9]{1,2}:[0-9]{2})', content, re.IGNORECASE)
+                        time_str = m_time.group(1) if m_time else ''
+                        m_dur = re.search(r'\|\s*Duration\s*\|\s*([^|\n]+)\|', content, re.IGNORECASE)
+                        dur_str = m_dur.group(1).strip() if m_dur else ''
+                        m_rec = re.search(r'\|\s*Recording\s*(?:/\s*Source)?\s*\|\s*\[([^\]]+)\]\((https?://[^\)]+)\)', content, re.IGNORECASE)
+                        src_label = m_rec.group(1) if m_rec else 'Recording'
+                        rec_url = m_rec.group(2) if m_rec else ''
+                        client_name = meet_dir.parent.name
+                        rows.append({
+                            'date': date_str,
+                            'time': time_str,
+                            'meeting': title,
+                            'client': client_name,
+                            'project': client_name.replace('_', ' '),
+                            'duration': dur_str,
+                            'url': rec_url,
+                            'source': src_label,
+                            'mom_path': f.relative_to(BASE_DIR).as_posix(),
+                        })
+                    except Exception:
+                        pass
+
+            rows.sort(key=lambda x: (x.get('date', ''), x.get('time', '')), reverse=True)
             def _mins(t):
                 try:
                     h, m = str(t).split(':')[:2]
@@ -2378,16 +2469,18 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             deduped = []
             for r in rows:
                 twin = next((k for k in deduped
-                             if k['date'] == r['date'] and _tkey(k['meeting']) == _tkey(r['meeting'])
-                             and _mins(k['time']) is not None and _mins(r['time']) is not None
-                             and abs(_mins(k['time']) - _mins(r['time'])) <= 20), None)
+                             if k.get('date') == r.get('date') and _tkey(k.get('meeting')) == _tkey(r.get('meeting'))
+                             and _mins(k.get('time')) is not None and _mins(r.get('time')) is not None
+                             and abs(_mins(k.get('time')) - _mins(r.get('time'))) <= 20), None)
                 if twin is None:
                     deduped.append(r)
                     continue
                 if r.get('url') and not twin.get('url'):
-                    twin['url'] = r['url']
+                    twin['url'] = r.get('url')
+                if r.get('mom_path') and not twin.get('mom_path'):
+                    twin['mom_path'] = r.get('mom_path')
                 if _dur_min(r.get('duration')) > _dur_min(twin.get('duration')):
-                    twin['duration'] = r['duration']
+                    twin['duration'] = r.get('duration')
             self._send_json(200, json.dumps({'meetings': deduped[:25]}))
         except Exception as e:
             self._send_json(500, json.dumps({'error': 'Failed to read meetings', 'details': str(e)}))
@@ -2699,7 +2792,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                         if not p:
                             return None
                         try:
-                            return str(Path(p).resolve().relative_to(BASE_DIR))
+                            return Path(p).resolve().relative_to(BASE_DIR).as_posix()
                         except ValueError:
                             return None
                     out['local'].append({
@@ -2721,7 +2814,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                         pass
                     out['moms'].append({
                         'name': f.name, 'title': title,
-                        'relPath': str(f.relative_to(BASE_DIR)),
+                        'relPath': f.relative_to(BASE_DIR).as_posix(),
                         'client': meet_dir.parent.name,
                         'mtime': datetime.fromtimestamp(f.stat().st_mtime).isoformat(),
                     })
@@ -3563,7 +3656,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                     'slug': slug, 'name': p.get('name'), 'role': p.get('role'),
                     'team': p.get('team'), 'slack_id': p.get('slack_id'),
                     'page': p.get('page'),
-                    'relPath': str(page.relative_to(BASE_DIR)) if page else None,
+                    'relPath': page.relative_to(BASE_DIR).as_posix() if page else None,
                     'page_mtime': datetime.fromtimestamp(page.stat().st_mtime).isoformat() if page else None,
                     'open_commitments': sum(1 for it in com_items
                                             if it.get('status') == 'open' and it.get('to_slug') == slug),
@@ -3577,7 +3670,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             for name, f in sorted(pages.items()):
                 people.append({'slug': None, 'name': f.stem.replace('_', ' '), 'role': None, 'team': None,
                                'slack_id': None, 'page': name,
-                               'relPath': str(f.relative_to(BASE_DIR)),
+                               'relPath': f.relative_to(BASE_DIR).as_posix(),
                                'page_mtime': datetime.fromtimestamp(f.stat().st_mtime).isoformat(),
                                'open_commitments': 0, 'waiting_on': 0, 'open_decisions': 0})
             people.sort(key=lambda x: (-(x['open_commitments'] + x['waiting_on'] + x['open_decisions']),
@@ -3613,7 +3706,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 except Exception:
                     pass
                 row = {'file': f.name, 'title': title,
-                       'relPath': str(f.relative_to(BASE_DIR))}
+                       'relPath': f.relative_to(BASE_DIR).as_posix()}
                 extra = by_file.get(f.name) or by_file.get(str(f.relative_to(BASE_DIR)))
                 if extra:
                     for k in ('time_wib', 'attendee_slugs', 'n_decisions', 'n_pings',
@@ -3913,8 +4006,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     # ── ledger quick-find (GET /api/ledger-find?q=…) ──
     def _handle_ledger_find(self):
-        """GET /api/ledger-find?q=… — fuzzy ticket/ledger lookup across the three
-        JSON ledgers (commitments COM-*, waiting_on WAIT-*, decisions DEC-*).
+        """GET /api/ledger-find?q=... - fuzzy ticket/ledger lookup across the three
+        JSON ledgers (commitments COM-*, waiting_on WAIT-*, decisions DEC-*) and tracker tickets.
         Matches an exact/prefix ID first, then free-text across the item's
         text/what/title/owner/to/project/notes. A Jira-style key that isn't a
         ledger item (MBA-/MSP-/STOR-/MPS-/MP-…) resolves to a Work Jira browse
@@ -4021,6 +4114,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                         'priority': bool(it.get('priority')),
                         'link': link,
                         'id_hit': id_hit,
+                        'title_hit': ql in title.lower() if title else False,
                         # enriched detail (surfaced in the expandable card)
                         'context': str(it.get(ctx_field) or title or ''),
                         'created_wib': created_wib, 'created_ago': created_ago,
@@ -4029,7 +4123,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                         'closed_wib': closed_wib, 'closed_ago': closed_ago,
                         'nudge_count': nudges if isinstance(nudges, int) else None,
                         'notes': _notes(it.get('notes')),
-                        # ── definition fields: what this record actually means.
+                        # -- definition fields: what this record actually means.
                         # A deep-linked card has to answer "what is this ticket
                         # and how is it defined" without opening the JSON.
                         'sla_hours': sla if isinstance(sla, (int, float)) else None,
@@ -4049,16 +4143,89 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                         'deep_link': f'/#find/{iid}',
                     })
 
-            # rank: exact-id match first, then id-prefix hits, then text hits;
+            # Also search tracker tickets from tickets.json (TICK-*)
+            if TICKETS_PATH.exists():
+                try:
+                    tix_data = json.loads(TICKETS_PATH.read_text(encoding='utf-8'))
+                    for t in tix_data.get('tickets', []):
+                        if not isinstance(t, dict):
+                            continue
+                        tid = t.get('id', '')
+                        title = t.get('title', '')
+                        project = t.get('project', '')
+                        owner = t.get('owner', '')
+                        notes = _notes(t.get('notes'))
+                        hay = f"{tid} {title} {project} {owner} {' '.join(notes)}".lower()
+                        id_hit = ql in tid.lower()
+                        title_hit = ql in title.lower()
+                        if not (id_hit or title_hit or ql in hay):
+                            continue
+                        status = t.get('status') or 'todo'
+                        prio = t.get('priority') or 'P1'
+                        created_wib = t.get('created_at') or ''
+                        due = t.get('due') or t.get('start_date') or ''
+                        link = t.get('source_url')
+                        init_id = t.get('initiative_id') or ''
+                        results.append({
+                            'id': tid,
+                            'kind': 'tickets',
+                            'prefix': 'TICK',
+                            'title': title,
+                            'status': status,
+                            'owner': owner,
+                            'due': due,
+                            'project': project,
+                            'priority': prio,
+                            'link': link,
+                            'id_hit': id_hit,
+                            'title_hit': title_hit,
+                            'context': title,
+                            'created_wib': created_wib,
+                            'created_ago': '',
+                            'followup_wib': '',
+                            'followup_ago': '',
+                            'breached_wib': '',
+                            'breached_ago': '',
+                            'closed_wib': '',
+                            'closed_ago': '',
+                            'nudge_count': None,
+                            'notes': notes,
+                            'sla_hours': None,
+                            'escalate_to': '',
+                            'initiative_id': init_id,
+                            'node': init_id or 'unfiled',
+                            'node_path': project or '',
+                            'portfolio': project or '',
+                            'confidence': '',
+                            'source_type': 'ticket',
+                            'superseded_by': '',
+                            'decision': '',
+                            'closed_by': '',
+                            'deep_link': f'/#find/{tid}',
+                        })
+                except Exception:
+                    pass
+
+            # rank: exact-id match first, then title hits, then id-prefix hits, then text hits;
             # inside each, open items before closed, then id desc (newest first)
             def _rank(r):
                 exact = r['id'].lower() == ql
-                open_ = 0 if (r['status'] or '').lower() in ('open', 'breached', '') else 1
-                return (0 if exact else (1 if r['id_hit'] else 2), open_, )
+                id_hit = r.get('id_hit', False)
+                title_hit = r.get('title_hit', False)
+                open_ = 0 if (r['status'] or '').lower() in ('open', 'breached', 'todo', 'in_progress', 'waiting', 'blocked', '') else 1
+                if exact:
+                    tier = 0
+                elif title_hit:
+                    tier = 1
+                elif id_hit:
+                    tier = 2
+                else:
+                    tier = 3
+                return (tier, open_)
             results.sort(key=lambda r: (_rank(r), r['id']))
             results = results[:40]
 
-            # Jira deep-link for a bare ticket key (Work board). COM-/WAIT-/DEC-
+            # Jira deep-link for a bare ticket key (Work board). COM-/WAIT-/DEC-/TICK-
             # are LOCAL ledger prefixes, never Jira keys: offering
             # /browse/WAIT-0223 sends the owner to a 404 and, worse, reads as "this
             # item lives in Jira" when the record is sitting in this repo. A
@@ -4066,7 +4233,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             # is wrong, which is what the empty state should say.
             jira = None
             m = re.match(r'^([A-Za-z]{2,5})-(\d+)$', q)
-            local_prefixes = {'com', 'wait', 'dec'}
+            local_prefixes = {'com', 'wait', 'dec', 'tick'}
             if m and m.group(1).lower() in local_prefixes:
                 m = None
             if m and not any(r['id'].lower() == ql for r in results):
@@ -4238,14 +4405,14 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         On success, GLM reply-drafting for new reply-needed items runs DETACHED so the
         button returns fast — drafts appear on the next poll/refresh."""
         try:
-            proc = subprocess.run(['python3', INBOX_CLI, 'sweep'], cwd=str(BASE_DIR),
+            proc = subprocess.run([sys.executable, INBOX_CLI, 'sweep'], cwd=str(BASE_DIR),
                                   capture_output=True, text=True, timeout=90)
             if proc.returncode != 0:
                 self._send_json(500, json.dumps({
                     'error': 'sweep failed',
                     'details': (proc.stderr or proc.stdout or '')[:400]}))
                 return
-            subprocess.Popen(['python3', INBOX_CLI, 'draft'], cwd=str(BASE_DIR),
+            subprocess.Popen([sys.executable, INBOX_CLI, 'draft'], cwd=str(BASE_DIR),
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              stdin=subprocess.DEVNULL, start_new_session=True)
             self._send_json(200, json.dumps({'ok': True,
@@ -4516,6 +4683,125 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             }))
         except Exception as e:
             self._send_json(500, json.dumps({'error': 'Failed to build progress', 'details': str(e)}))
+
+    def _handle_get_ideas(self):
+        """GET /api/ideas - returns ideas list and category/status counts from journal/state/ideas.json."""
+        try:
+            if not IDEAS_PATH.exists():
+                self._send_json(200, json.dumps({'items': [], 'counts': {'total': 0}}))
+                return
+            data = json.loads(IDEAS_PATH.read_text(encoding='utf-8'))
+            items_dict = data.get('items', {})
+            items = list(items_dict.values())
+            items.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+            counts = {
+                'total': len(items),
+                'draft': sum(1 for it in items if it.get('status') == 'draft'),
+                'exploring': sum(1 for it in items if it.get('status') == 'exploring'),
+                'ready': sum(1 for it in items if it.get('status') == 'ready'),
+                'backlog': sum(1 for it in items if it.get('status') == 'backlog'),
+                'done': sum(1 for it in items if it.get('status') == 'done'),
+            }
+            projects = sorted(list(set(it.get('project') for it in items if it.get('project'))))
+            self._send_json(200, json.dumps({
+                'items': items,
+                'counts': counts,
+                'projects': projects,
+                'last_updated': data.get('last_updated', '')
+            }, ensure_ascii=False))
+        except Exception as e:
+            self._send_json(500, json.dumps({'error': 'Failed to read ideas', 'details': str(e)}))
+
+    def _handle_post_ideas(self):
+        """POST /api/ideas - create, update, or delete an idea."""
+        try:
+            length = int(self.headers.get('Content-Length', 0))
+            body = json.loads(self.rfile.read(length).decode('utf-8')) if length else {}
+            action = body.get('action', 'create')
+
+            data = {'last_updated': '', 'items': {}}
+            if IDEAS_PATH.exists():
+                try:
+                    data = json.loads(IDEAS_PATH.read_text(encoding='utf-8'))
+                except Exception:
+                    pass
+            items = data.setdefault('items', {})
+
+            now_iso = datetime.now(timezone(timedelta(hours=7))).isoformat(timespec='seconds')
+
+            if action == 'create':
+                existing_nums = []
+                for k in items.keys():
+                    m = re.match(r'IDEA-(\d+)', k)
+                    if m:
+                        existing_nums.append(int(m.group(1)))
+                next_num = (max(existing_nums) + 1) if existing_nums else 1
+                idea_id = f"IDEA-{next_num:03d}"
+
+                idea = {
+                    'id': idea_id,
+                    'title': (body.get('title') or '').strip() or 'Ide Baru',
+                    'project': body.get('project') or 'General',
+                    'category': body.get('category') or 'Brainstorming',
+                    'status': body.get('status') or 'draft',
+                    'impact': body.get('impact') or 'Medium',
+                    'effort': body.get('effort') or 'Medium',
+                    'description': (body.get('description') or '').strip(),
+                    'notes': (body.get('notes') or '').strip(),
+                    'created_at': now_iso,
+                    'updated_at': now_iso,
+                }
+                items[idea_id] = idea
+                data['last_updated'] = now_iso
+                IDEAS_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding='utf-8')
+                self._send_json(200, json.dumps({'ok': True, 'idea': idea}))
+
+            elif action == 'update':
+                idea_id = body.get('id')
+                if not idea_id or idea_id not in items:
+                    self._send_json(404, json.dumps({'error': f'Idea {idea_id} not found'}))
+                    return
+                idea = items[idea_id]
+                for f in ['title', 'project', 'category', 'status', 'impact', 'effort', 'description', 'notes']:
+                    if f in body:
+                        idea[f] = body[f]
+                idea['updated_at'] = now_iso
+                data['last_updated'] = now_iso
+                IDEAS_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding='utf-8')
+                self._send_json(200, json.dumps({'ok': True, 'idea': idea}))
+
+            elif action == 'delete':
+                idea_id = body.get('id')
+                if idea_id in items:
+                    del items[idea_id]
+                    data['last_updated'] = now_iso
+                    IDEAS_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding='utf-8')
+                self._send_json(200, json.dumps({'ok': True, 'id': idea_id}))
+
+            else:
+                self._send_json(400, json.dumps({'error': f'Unknown action {action}'}))
+        except Exception as e:
+            self._send_json(500, json.dumps({'error': 'Failed to handle ideas POST', 'details': str(e)}))
+
+    def _handle_get_social_media(self):
+        """GET /api/social-media - returns connected social media platforms and scheduled items."""
+        try:
+            if not SOCIAL_MEDIA_PATH.exists():
+                self._send_json(404, json.dumps({'error': 'social_media.json not found'}))
+                return
+            data = json.loads(SOCIAL_MEDIA_PATH.read_text(encoding='utf-8'))
+
+            # Dynamically verify profile directories
+            for plat in data.get('platforms', []):
+                for acc in plat.get('accounts', []):
+                    p_dir = acc.get('profile_dir', '')
+                    if p_dir:
+                        full_p = BASE_DIR / p_dir if not p_dir.startswith('~') else Path(os.path.expanduser(p_dir))
+                        acc['profile_exists'] = full_p.exists()
+
+            self._send_json(200, json.dumps(data, ensure_ascii=False))
+        except Exception as e:
+            self._send_json(500, json.dumps({'error': 'Failed to read social media state', 'details': str(e)}))
 
     def _send_json(self, status, body):
         self.send_response(status)

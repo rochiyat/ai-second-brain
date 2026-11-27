@@ -15,6 +15,13 @@ import urllib.request
 import urllib.error
 import mimetypes
 
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKEN_ENV_PATH = os.path.join(SKILL_DIR, "token.env")
 

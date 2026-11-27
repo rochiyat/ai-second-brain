@@ -34,9 +34,15 @@ window.Tabs = window.Tabs || {};
   }
 
   function clientBadge(client) {
+    if (!client) return '';
+    const norm = client.replace(/_/g, ' ');
+    if (window.projCat) {
+      const cat = window.projCat(norm);
+      if (cat && cat !== 'cat-8') return Comp.badge(cat, norm);
+    }
     if (client === 'Work') return Comp.badge('cat-2', client);
     if (client === 'Secondary') return Comp.badge('cat-5', client);
-    return Comp.badge('muted', client || '—');
+    return Comp.badge('muted', norm);
   }
 
   /* ═══ Health strip — NOT a card, always visible, own DOM slot so the
@@ -52,33 +58,34 @@ window.Tabs = window.Tabs || {};
       const c = h.checks || {};
       const mk = (key, label) => {
         const chk = c[key];
-        if (!chk) return Comp.badge('muted', `${label} —`);
+        if (!chk) return Comp.badge('muted', `${label} -`);
         return Comp.badge(chk.ok ? 'good' : 'serious', `${label}: ${chk.detail || (chk.ok ? 'ok' : 'down')}`);
       };
       const local = (state.recorder && state.recorder.local || [])[0];
       let localBadge;
       if (!local) {
-        localBadge = Comp.badge('muted', 'Local recorder — no runs yet');
+        localBadge = Comp.badge('muted', 'Local recorder - no runs yet');
       } else {
         const ageH = (Date.now() - Date.parse(local.ts)) / 3600000;
         localBadge = ageH > 72
           ? Comp.badge('muted', `Local recorder idle ${U.fmtAge(ageH)}`)
           : Comp.badge('good', `Local recorder ${U.fmtAge(ageH)} ago`);
       }
-      /* Chip set follows the ACTIVE backend. Hardcoding "Vexa container" here
-         survived the meetbot cutover and rendered a chip about a system that
-         was no longer recording — never label these statically again. */
       const backendChip = h.backend === 'meetbot'
         ? mk('service', 'meetbot service')
         : h.backend === 'vexa'
           ? mk('container', 'Vexa container')
-          : Comp.badge('serious', `Active recorder UNKNOWN: ${U.esc(h.backend_detected_by || 'cannot determine')}`);
-      chips = `<div class="chips">${backendChip}${mk('api', 'API')}${mk('whisper', 'Whisper')}${mk('cron', 'Cron')}${localBadge}</div>`;
+          : h.backend === 'local'
+            ? Comp.badge('muted', 'Recorder: Local / Standby')
+            : Comp.badge('serious', `Active recorder UNKNOWN: ${U.esc(h.backend_detected_by || 'cannot determine')}`);
+      chips = h.backend === 'local'
+        ? `<div class="chips">${backendChip}${Comp.badge('muted', 'Bot daemon: standby (Windows)')}${localBadge}</div>`
+        : `<div class="chips">${backendChip}${mk('api', 'API')}${mk('whisper', 'Whisper')}${mk('cron', 'Cron')}${localBadge}</div>`;
     }
     /* Always name the backend in the title: a green light must never be
        ambiguous about WHICH recorder it refers to. */
     const be = h && h.backend ? h.backend : '?';
-    const overall = h && h.overall && h.overall !== 'ok' ? ` — ${h.overall}` : '';
+    const overall = h && h.overall && h.overall !== 'ok' ? ` - ${h.overall}` : '';
     return `<div class="escalation-strip" data-key="meetings-health">
       <div class="escalation-title">🩺 Recorder health · ${U.esc(be)}${U.esc(overall)}</div>
       ${chips}
@@ -93,13 +100,21 @@ window.Tabs = window.Tabs || {};
   /* ═══ Recent meetings — group by WIB day; today + yesterday open,
      everything older folds into one collapsed "Earlier" card ═══ */
   function meetingRowHtml(r) {
-    const link = r.url ? `<a class="prep-link" href="${U.esc(r.url)}" target="_blank" rel="noopener">↗ Fathom</a>` : '';
+    let sourceLabel = 'Link';
+    if (r.source) {
+      sourceLabel = r.source.split(' ')[0];
+    } else if (r.url) {
+      if (r.url.includes('fathom')) sourceLabel = 'Fathom';
+      else if (r.url.includes('wisprflow')) sourceLabel = 'Wispr';
+    }
+    const link = r.url ? `<a class="prep-link" href="${U.esc(r.url)}" target="_blank" rel="noopener">↗ ${U.esc(sourceLabel)}</a>` : '';
+    const momLink = r.mom_path ? `<button type="button" class="prep-link" data-drawer-path="${U.esc(r.mom_path)}" data-drawer-title="${U.esc(r.meeting)}" style="cursor:pointer;background:none;border:none;color:inherit;font:inherit;margin-right:6px;">📄 MOM</button>` : '';
     return `<div class="row" data-key="mtg:${U.esc((r.url || (r.meeting || '') + (r.date || '') + (r.time || '')))}">
-      <span class="time-pill">${U.esc(r.time || '—')}</span>
+      <span class="time-pill">${U.esc(r.time || '-')}</span>
       <span class="row-title" title="${U.esc(r.meeting)}">${U.esc(r.meeting)}</span>
       ${clientBadge(r.client)}
       <span class="row-meta">${U.esc(r.duration || '')}</span>
-      <span class="row-right">${link}</span>
+      <span class="row-right">${momLink}${link}</span>
     </div>`;
   }
 
