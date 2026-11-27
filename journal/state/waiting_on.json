@@ -38,12 +38,13 @@
     "type": "manual",
     "permalink": "https://notes.wisprflow.ai/shared/7-va_pDJivvHoP6UDOirZVx947K6uT6OrNuWcF9LAAM"
    },
-   "status": "open",
+   "status": "answered",
    "breached_at": null,
    "last_nudge_at": null,
    "first_seen": 1789626785.0472553,
-   "closed_at": null,
-   "notes": ""
+   "closed_at": 1795785089.110166,
+   "notes": "",
+   "needs_escalation": false
   }
  },
  "next_seq": 3

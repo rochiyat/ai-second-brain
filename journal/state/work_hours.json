@@ -774,6 +774,134 @@
     }
    ],
    "commits": []
+  },
+  "2026-11-26": {
+   "date": "2026-11-26",
+   "weekday": "Thu",
+   "start_min": 600,
+   "end_min": 660,
+   "start": "10:00",
+   "end": "11:00",
+   "wall_h": 1.0,
+   "actual_h": 1.0,
+   "effective_h": 1.0,
+   "attention_h": 1.0,
+   "leverage": 1.0,
+   "human_equiv_h": 1.0,
+   "output_x": 1.0,
+   "ai_speed": 2.5,
+   "meeting_h": 1.0,
+   "ai_h": 0.0,
+   "lane_hours": {
+    "meetings": 1.0,
+    "work": 0.0,
+    "you": 0.0,
+    "other": 0.0
+   },
+   "sessions": 0,
+   "meetings_count": 1,
+   "automated_runs": 0,
+   "runtimes": {
+    "meetings": {
+     "streams": 1,
+     "hours": 1.0,
+     "minutes": 60,
+     "automated_runs": 0
+    }
+   },
+   "streams": [
+    {
+     "id": "meet-2026-11-26-0",
+     "lane": "meetings",
+     "kind": "meeting",
+     "runtime": "meetings",
+     "label": "[Bithealth] LMS Daily Meet",
+     "source": "scheduled",
+     "minutes": 60,
+     "blocks": [
+      [
+       600,
+       660
+      ]
+     ]
+    }
+   ],
+   "commits": []
+  },
+  "2026-11-27": {
+   "date": "2026-11-27",
+   "weekday": "Fri",
+   "start_min": 600,
+   "end_min": 1020,
+   "start": "10:00",
+   "end": "17:00",
+   "wall_h": 7.0,
+   "actual_h": 2.0,
+   "effective_h": 2.0,
+   "attention_h": 2.0,
+   "leverage": 1.0,
+   "human_equiv_h": 2.0,
+   "output_x": 1.0,
+   "ai_speed": 2.5,
+   "meeting_h": 2.0,
+   "ai_h": 0.0,
+   "lane_hours": {
+    "meetings": 2.0,
+    "work": 0.0,
+    "you": 0.0,
+    "other": 0.0
+   },
+   "sessions": 0,
+   "meetings_count": 2,
+   "automated_runs": 0,
+   "runtimes": {
+    "meetings": {
+     "streams": 2,
+     "hours": 2.0,
+     "minutes": 120,
+     "automated_runs": 0
+    }
+   },
+   "streams": [
+    {
+     "id": "meet-2026-11-27-0",
+     "lane": "meetings",
+     "kind": "meeting",
+     "runtime": "meetings",
+     "label": "[Bithealth] LMS Daily Meet",
+     "source": "scheduled",
+     "minutes": 60,
+     "blocks": [
+      [
+       600,
+       660
+      ]
+     ]
+    },
+    {
+     "id": "meet-2026-11-27-1",
+     "lane": "meetings",
+     "kind": "meeting",
+     "runtime": "meetings",
+     "label": "[BitHealth Hackathon 2026] Technical Meeting",
+     "source": "scheduled",
+     "minutes": 60,
+     "blocks": [
+      [
+       960,
+       1020
+      ]
+     ]
+    }
+   ],
+   "commits": [
+    {
+     "t": "2026-11-27T15:08",
+     "min": 908,
+     "repo": "ai-second-brain",
+     "msg": "feat: add social/wispr skills, dashboard tabs, and ignore browser profiles"
+    }
+   ]
   }
  },
  "gcal_cache": {
@@ -808,17 +936,39 @@
     "resp": "none"
    }
   ],
-  "2026-09-19": []
+  "2026-09-19": [],
+  "2026-11-26": [
+   {
+    "s": "2026-11-26T10:00+07:00",
+    "e": "2026-11-26T11:00+07:00",
+    "title": "[Bithealth] LMS Daily Meet",
+    "resp": "none"
+   }
+  ],
+  "2026-11-27": [
+   {
+    "s": "2026-11-27T10:00+07:00",
+    "e": "2026-11-27T11:00+07:00",
+    "title": "[Bithealth] LMS Daily Meet",
+    "resp": "none"
+   },
+   {
+    "s": "2026-11-27T16:00+07:00",
+    "e": "2026-11-27T17:00+07:00",
+    "title": "[BitHealth Hackathon 2026] Technical Meeting",
+    "resp": "none"
+   }
+  ]
  },
- "calendar_ok": false,
- "last_sweep_wib": "2026-09-21T14:57:27+07:00",
+ "calendar_ok": true,
+ "last_sweep_wib": "2026-11-27T20:09:39+07:00",
  "boundary_hour": 4,
  "ai_speed_factor": 2.5,
  "sources": {
   "claude-code": {
-   "present": true,
+   "present": false,
    "paths": [
-    "C:\\Users\\ROCHIYAT\\.claude\\projects"
+    "/home/ubuntu/.claude/projects"
    ],
    "measured": [
     "activity timestamps",
@@ -827,13 +977,13 @@
    ],
    "inferred": [],
    "unavailable": [],
-   "caveats": []
+   "caveats": [
+    "no /home/ubuntu/.claude/projects on this machine; no Claude hours counted"
+   ]
   },
   "antigravity": {
    "present": false,
-   "paths": [
-    "C:\\Users\\ROCHIYAT\\.gemini\\antigravity-cli\\conversations"
-   ],
+   "paths": [],
    "conversations_scanned": 0,
    "one_shot_excluded": 0,
    "interactive_counted": 0,
@@ -849,14 +999,10 @@
     "model attribution"
    ],
    "caveats": [
-    "100 legacy protobuf conversation(s) in C:\\Users\\ROCHIYAT\\.gemini\\antigravity\\conversations are not parseable and are excluded entirely",
-    "Antigravity conversation store at C:\\Users\\ROCHIYAT\\.gemini\\antigravity-cli\\conversations exists but contains no conversation database files; no Antigravity hours counted"
+    "no Antigravity conversation store found; no Antigravity hours counted"
    ]
   }
  },
- "runtimes_counted": [
-  "claude-code"
- ],
- "sweep_seconds": 1.0,
- "calendar_error": "gcal_manager failed rc=1:  Traceback (most recent call last):\n  File \"D:\\PROJECT\\MYSELF\\HERMES\\BroBri\\ai-second-brain\\.agent\\skills\\google-calendar-connector\\gcal_manager.py\", line 14, in <module>\n   "
+ "runtimes_counted": [],
+ "sweep_seconds": 0.7
 }

@@ -1,5 +1,5 @@
 {
- "generated_from": "journal\\state\\portfolio.json",
+ "generated_from": "journal/state/portfolio.json",
  "source_updated_wib": "2026-09-14 08:50 WIB",
  "note": "Lean index. Full body (now/blockers/links/workstreams) lives in portfolio.json; look up by id.",
  "count": 8,

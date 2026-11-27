@@ -42,13 +42,21 @@
     {
       "id": "TICK-003",
       "title": "Review arsitektur platform LMS & tech stack LMS BITHEALTH",
-      "status": "todo",
+      "status": "done",
       "priority": "P1",
       "owner": "Rochiyat",
       "project": "LMS BITHEALTH",
       "initiative_id": "INIT-BH-1",
       "created_at": "2026-09-14",
-      "due": "2026-09-22"
+      "due": "2026-09-22",
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:03+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-004",
@@ -330,26 +338,42 @@
     {
       "id": "TICK-015",
       "title": "Dashboard → Learning Path BE (Employee)",
-      "status": "todo",
+      "status": "done",
       "priority": "P2",
       "owner": "Rochiyat",
       "project": "LMS BITHEALTH",
       "initiative_id": "INIT-BH-1",
       "created_at": "2026-09-14",
       "start_date": null,
-      "due": null
+      "due": null,
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:31:25+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-016",
       "title": "Dashboard → Project Learning BE (Employee)",
-      "status": "todo",
+      "status": "done",
       "priority": "P2",
       "owner": "Rochiyat",
       "project": "LMS BITHEALTH",
       "initiative_id": "INIT-BH-1",
       "created_at": "2026-09-14",
       "start_date": null,
-      "due": null
+      "due": null,
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:31:25+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-017",
@@ -993,7 +1017,7 @@
     {
       "id": "TICK-042",
       "title": "Deploy perubahan di localhost (button remove foto tampilan HP & perbaikan lainnya)",
-      "status": "todo",
+      "status": "done",
       "priority": "P1",
       "owner": "Rochiyat",
       "project": "SI KSS",
@@ -1001,12 +1025,21 @@
       "created_at": "2026-09-15",
       "start_date": "2026-09-15",
       "due": "2026-09-15",
-      "notes": "Deploy perubahan di localhost untuk beberapa perbaikan salah satunya penyesuaian button remove pada foto tampilan HP hari ini."
+      "notes": "Deploy perubahan di localhost untuk beberapa perbaikan salah satunya penyesuaian button remove pada foto tampilan HP hari ini.",
+      "note": "",
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:27:47+07:00",
+          "by": "owner",
+          "change": "status todo to done; note None to ",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-043",
       "title": "Migrasi sistem PPDB lama ke sistem KSS",
-      "status": "todo",
+      "status": "done",
       "priority": "P1",
       "owner": "Rochiyat",
       "project": "SI KSS",
@@ -1021,13 +1054,26 @@
           "by": "owner",
           "change": "due 2026-09-17 to 2026-09-21",
           "text": "Target migrasi PPDB dipindah ke pekan depan hari Senin (21 Sept 2026). Tanya-tanya ke Pak Qodli terlebih dahulu untuk awalan mengetahui DNS di Wicend."
+        },
+        {
+          "ts_wib": "2026-11-27T16:24:56+07:00",
+          "by": "owner",
+          "change": "status todo to in_progress; note None to ",
+          "text": "Seira test: update status via dashboard"
+        },
+        {
+          "ts_wib": "2026-11-27T16:30:02+07:00",
+          "by": "owner",
+          "change": "status in_progress to done",
+          "text": ""
         }
-      ]
+      ],
+      "note": ""
     },
     {
       "id": "TICK-044",
       "title": "Pindah DNS dari hosting ke Cloudflare",
-      "status": "todo",
+      "status": "done",
       "priority": "P1",
       "owner": "Rochiyat",
       "project": "SI KSS",
@@ -1042,13 +1088,19 @@
           "by": "owner",
           "change": "due 2026-09-17 to 2026-09-21",
           "text": "Target cutover Cloudflare dipindah ke pekan depan hari Senin (21 Sept 2026) sejalan dengan koordinasi DNS bersama Pak Qodli."
+        },
+        {
+          "ts_wib": "2026-11-27T16:30:02+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
         }
       ]
     },
     {
       "id": "TICK-045",
       "title": "Penambahan fitur broadcast di sistem KSS",
-      "status": "todo",
+      "status": "done",
       "priority": "P2",
       "owner": "Rochiyat",
       "project": "SI KSS",
@@ -1056,7 +1108,15 @@
       "created_at": "2026-09-15",
       "start_date": "2026-09-22",
       "due": "2026-09-25",
-      "notes": "Riset dan implementasi fitur pesan siaran (broadcast) di portal KSS (pekan depan)."
+      "notes": "Riset dan implementasi fitur pesan siaran (broadcast) di portal KSS (pekan depan).",
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:03+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-046",
@@ -1225,7 +1285,7 @@
     {
       "id": "TICK-053",
       "title": "Persiapan integrasi teknis BSI Virtual Account (Closed Payment & Webhook Callback)",
-      "status": "todo",
+      "status": "done",
       "priority": "P0",
       "owner": "Rochiyat",
       "project": "ERP WICEND",
@@ -1234,12 +1294,19 @@
       "start_date": "2026-09-21",
       "due": "2026-09-22",
       "notes": "Koordinasi teknis dengan tim BSI cabang/pusat mulai Senin 21 Sept setelah SPK beres di Jumat (WAIT-0002). Setup API VA Closed Payment (Formulir & Uang Muka), webhook callback status, handling timeout, dan rekonsiliasi data.",
-      "comments": []
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:02+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-054",
       "title": "Testing end-to-end integrasi VA BSI di production & simulasi pembayaran SPMB",
-      "status": "todo",
+      "status": "done",
       "priority": "P0",
       "owner": "Rochiyat",
       "project": "ERP WICEND",
@@ -1248,12 +1315,19 @@
       "start_date": "2026-09-22",
       "due": "2026-09-23",
       "notes": "Uji coba transaksi riil VA BSI di production sebelum SPMB dibuka ke publik. Jika belum settle dan stabil, ajukan rekomendasi penyesuaian jadwal launching SPMB ke Pak Irfan & Pak Yudi.",
-      "comments": []
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:03+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-055",
       "title": "Riset & penyusunan instrumen Assessment 4 Modalitas",
-      "status": "todo",
+      "status": "done",
       "priority": "P1",
       "owner": "Rochiyat",
       "project": "LEARNING IQROLIFE",
@@ -1262,7 +1336,14 @@
       "start_date": "2026-09-18",
       "due": "2026-09-22",
       "notes": "Target 1 hasil diskusi santai di Cafe bareng Pak Hendra & Pak Yusuf: Riset metodologi dan penyusunan instrumen assessment 4 modalitas belajar/karakter.",
-      "comments": []
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:03+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-056",
@@ -1282,7 +1363,7 @@
     {
       "id": "TICK-057",
       "title": "Pemetaan kebutuhan client untuk IT (ERP/sistem & HR/people)",
-      "status": "todo",
+      "status": "done",
       "priority": "P1",
       "owner": "Rochiyat, Pak Yusuf",
       "project": "LEARNING IQROLIFE",
@@ -1291,7 +1372,14 @@
       "start_date": "2026-09-19",
       "due": "2026-09-24",
       "notes": "Target 3 hasil diskusi: Identifikasi dan pemetaan kebutuhan spesifik calon klien terkait sistem IT, terutama modul ERP operasional dan manajemen HR/people.",
-      "comments": []
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:03+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
     },
     {
       "id": "TICK-058",
@@ -1361,7 +1449,7 @@
       "id": "T-001",
       "title": "Platform Kursus Koding Berbasis Teks Interaktif (Text-First EdTech)",
       "priority": "P0",
-      "status": "todo",
+      "status": "done",
       "kind": "self",
       "owner": "the owner",
       "project": "Exploration",
@@ -1370,7 +1458,39 @@
       "links": [],
       "initiative_id": null,
       "jira_key": null,
-      "parent_id": null
+      "parent_id": null,
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:30:36+07:00",
+          "by": "owner",
+          "change": "status todo to done",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "Resume [BitHealth Hackathon 2026] Technical Meeting",
+      "priority": "P1",
+      "status": "todo",
+      "kind": "self",
+      "owner": "Rochiyat",
+      "project": "BitHealth Hackathon 2026",
+      "note": "",
+      "due": "2026-11-28",
+      "links": [],
+      "initiative_id": null,
+      "jira_key": null,
+      "parent_id": null,
+      "start_date": "2026-11-27",
+      "comments": [
+        {
+          "ts_wib": "2026-11-27T16:36:58+07:00",
+          "by": "owner",
+          "change": "title resume [BitHealth Hackathon 2026] Technical Meeting to Resume [BitHealth Hackathon 2026] Technical Meeting; owner the owner to Rochiyat; due  to 2026-11-28; start_date None to 2026-11-27",
+          "text": ""
+        }
+      ]
     }
   ]
 }

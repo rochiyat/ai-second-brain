@@ -1,8 +1,8 @@
 {
- "generated_from": "journal\\state\\tickets.json",
+ "generated_from": "journal/state/tickets.json",
  "source_updated_wib": null,
  "note": "Lean index. Full body (note/comments/links) lives in tickets.json; look up by id.",
- "count": 60,
+ "count": 61,
  "tickets": [
   {
    "id": "TICK-001",
@@ -27,7 +27,7 @@
   {
    "id": "TICK-003",
    "title": "Review arsitektur platform LMS & tech stack LMS BITHEALTH",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat",
    "project": "LMS BITHEALTH",
@@ -147,7 +147,7 @@
   {
    "id": "TICK-015",
    "title": "Dashboard → Learning Path BE (Employee)",
-   "status": "todo",
+   "status": "done",
    "priority": "P2",
    "owner": "Rochiyat",
    "project": "LMS BITHEALTH",
@@ -157,7 +157,7 @@
   {
    "id": "TICK-016",
    "title": "Dashboard → Project Learning BE (Employee)",
-   "status": "todo",
+   "status": "done",
    "priority": "P2",
    "owner": "Rochiyat",
    "project": "LMS BITHEALTH",
@@ -417,7 +417,7 @@
   {
    "id": "TICK-042",
    "title": "Deploy perubahan di localhost (button remove foto tampilan HP & perbaikan lainnya)",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat",
    "project": "SI KSS",
@@ -427,7 +427,7 @@
   {
    "id": "TICK-043",
    "title": "Migrasi sistem PPDB lama ke sistem KSS",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat",
    "project": "SI KSS",
@@ -437,7 +437,7 @@
   {
    "id": "TICK-044",
    "title": "Pindah DNS dari hosting ke Cloudflare",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat",
    "project": "SI KSS",
@@ -447,7 +447,7 @@
   {
    "id": "TICK-045",
    "title": "Penambahan fitur broadcast di sistem KSS",
-   "status": "todo",
+   "status": "done",
    "priority": "P2",
    "owner": "Rochiyat",
    "project": "SI KSS",
@@ -527,7 +527,7 @@
   {
    "id": "TICK-053",
    "title": "Persiapan integrasi teknis BSI Virtual Account (Closed Payment & Webhook Callback)",
-   "status": "todo",
+   "status": "done",
    "priority": "P0",
    "owner": "Rochiyat",
    "project": "ERP WICEND",
@@ -537,7 +537,7 @@
   {
    "id": "TICK-054",
    "title": "Testing end-to-end integrasi VA BSI di production & simulasi pembayaran SPMB",
-   "status": "todo",
+   "status": "done",
    "priority": "P0",
    "owner": "Rochiyat",
    "project": "ERP WICEND",
@@ -547,7 +547,7 @@
   {
    "id": "TICK-055",
    "title": "Riset & penyusunan instrumen Assessment 4 Modalitas",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat",
    "project": "LEARNING IQROLIFE",
@@ -567,7 +567,7 @@
   {
    "id": "TICK-057",
    "title": "Pemetaan kebutuhan client untuk IT (ERP/sistem & HR/people)",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat, Pak Yusuf",
    "project": "LEARNING IQROLIFE",
@@ -597,11 +597,21 @@
   {
    "id": "T-001",
    "title": "Platform Kursus Koding Berbasis Teks Interaktif (Text-First EdTech)",
-   "status": "todo",
+   "status": "done",
    "priority": "P0",
    "owner": "the owner",
    "project": "Exploration",
    "due": "",
+   "initiative_id": null
+  },
+  {
+   "id": "T-002",
+   "title": "Resume [BitHealth Hackathon 2026] Technical Meeting",
+   "status": "todo",
+   "priority": "P1",
+   "owner": "Rochiyat",
+   "project": "BitHealth Hackathon 2026",
+   "due": "2026-11-28",
    "initiative_id": null
   }
  ]

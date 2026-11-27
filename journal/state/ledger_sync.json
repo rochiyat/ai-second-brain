@@ -1,9 +1,7 @@
 {
- "last_error": null,
- "last_render_problems": [
-  "master_followup_tracker.md: exit 1 ! waiting_on report exited 1: Traceback (most recent call last):\n  File \"D:\\PROJECT\\MYSELF\\HERMES\\BroBri\\ai-second-brain\\.agent/skills/waiting-watchdog/scripts/waiting_watchdog.py\", line 513, in <modu"
- ],
- "last_sync_wib": "2026-10-31 14:25:10 WIB",
+ "last_error": "push failed after 3 attempts: fatal: could not read Username for 'https://github.com': terminal prompts disabled; commit is local only",
+ "last_render_problems": null,
+ "last_sync_wib": "2026-11-27 20:11:32 WIB",
  "ledgers": {
   "chase_queue": {
    "commit": "3eba424",
@@ -27,12 +25,12 @@
    "reason": "end-of-turn ledger sync"
   },
   "waiting_on": {
-   "commit": "3eba424",
-   "last_sync_epoch": 1793431510.2595222,
-   "last_sync_wib": "2026-10-31 14:25:10 WIB",
-   "pushed": true,
-   "reason": "end-of-turn ledger sync"
+   "commit": "d5afabe",
+   "last_sync_epoch": 1795785092.153789,
+   "last_sync_wib": "2026-11-27 20:11:32 WIB",
+   "pushed": false,
+   "reason": "waiting_on: close WAIT-0002"
   }
  },
- "pending_push": false
+ "pending_push": true
 }

@@ -1,5 +1,5 @@
 {
- "generated_from": "journal\\state\\commitments.json",
+ "generated_from": "journal/state/commitments.json",
  "note": "Lean index. Full body (permalink/source/confidence/notes) lives in commitments.json; look up by id.",
  "count": 3,
  "commitments": [
