@@ -1,36 +1,36 @@
 {
- "last_error": "push failed after 3 attempts: fatal: could not read Username for 'https://github.com': terminal prompts disabled; commit is local only",
+ "last_error": null,
  "last_render_problems": null,
- "last_sync_wib": "2026-11-27 20:11:32 WIB",
+ "last_sync_wib": "2026-11-28 16:45:48 WIB",
  "ledgers": {
   "chase_queue": {
-   "commit": "3eba424",
-   "last_sync_epoch": 1793431510.2595222,
-   "last_sync_wib": "2026-10-31 14:25:10 WIB",
+   "commit": "cba5219",
+   "last_sync_epoch": 1795859148.8321807,
+   "last_sync_wib": "2026-11-28 16:45:48 WIB",
    "pushed": true,
-   "reason": "end-of-turn ledger sync"
+   "reason": "verify VPS SSH sync"
   },
   "commitments": {
-   "commit": "3eba424",
-   "last_sync_epoch": 1793431510.2595222,
-   "last_sync_wib": "2026-10-31 14:25:10 WIB",
+   "commit": "cba5219",
+   "last_sync_epoch": 1795859148.8321807,
+   "last_sync_wib": "2026-11-28 16:45:48 WIB",
    "pushed": true,
-   "reason": "end-of-turn ledger sync"
+   "reason": "verify VPS SSH sync"
   },
   "decisions": {
-   "commit": "3eba424",
-   "last_sync_epoch": 1793431510.2595222,
-   "last_sync_wib": "2026-10-31 14:25:10 WIB",
+   "commit": "cba5219",
+   "last_sync_epoch": 1795859148.8321807,
+   "last_sync_wib": "2026-11-28 16:45:48 WIB",
    "pushed": true,
-   "reason": "end-of-turn ledger sync"
+   "reason": "verify VPS SSH sync"
   },
   "waiting_on": {
-   "commit": "d5afabe",
-   "last_sync_epoch": 1795785092.153789,
-   "last_sync_wib": "2026-11-27 20:11:32 WIB",
-   "pushed": false,
-   "reason": "waiting_on: close WAIT-0002"
+   "commit": "cba5219",
+   "last_sync_epoch": 1795859148.8321807,
+   "last_sync_wib": "2026-11-28 16:45:48 WIB",
+   "pushed": true,
+   "reason": "verify VPS SSH sync"
   }
  },
- "pending_push": true
+ "pending_push": false
 }
