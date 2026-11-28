@@ -900,6 +900,12 @@
      "min": 908,
      "repo": "ai-second-brain",
      "msg": "feat: add social/wispr skills, dashboard tabs, and ignore browser profiles"
+    },
+    {
+     "t": "2026-11-27T20:11",
+     "min": 1211,
+     "repo": "ai-second-brain",
+     "msg": "chore(ledger): waiting_on: close WAIT-0002"
     }
    ]
   }
@@ -961,7 +967,7 @@
   ]
  },
  "calendar_ok": true,
- "last_sweep_wib": "2026-11-27T20:09:39+07:00",
+ "last_sweep_wib": "2026-11-28T07:55:45+07:00",
  "boundary_hour": 4,
  "ai_speed_factor": 2.5,
  "sources": {

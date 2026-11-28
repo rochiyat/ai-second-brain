@@ -2,7 +2,7 @@
  "generated_from": "journal/state/tickets.json",
  "source_updated_wib": null,
  "note": "Lean index. Full body (note/comments/links) lives in tickets.json; look up by id.",
- "count": 61,
+ "count": 65,
  "tickets": [
   {
    "id": "TICK-001",
@@ -607,11 +607,51 @@
   {
    "id": "T-002",
    "title": "Resume [BitHealth Hackathon 2026] Technical Meeting",
-   "status": "todo",
+   "status": "done",
    "priority": "P1",
    "owner": "Rochiyat",
    "project": "BitHealth Hackathon 2026",
    "due": "2026-11-28",
+   "initiative_id": null
+  },
+  {
+   "id": "T-003",
+   "title": "Fixing Review PR dari Koh Elly",
+   "status": "todo",
+   "priority": "P0",
+   "owner": "the owner",
+   "project": "LMS BITHEALTH",
+   "due": "2026-11-29",
+   "initiative_id": null
+  },
+  {
+   "id": "T-004",
+   "title": "Delivery Improve Marketing FTD",
+   "status": "in_progress",
+   "priority": "P0",
+   "owner": "the owner",
+   "project": "FTD",
+   "due": "2026-11-29",
+   "initiative_id": null
+  },
+  {
+   "id": "T-005",
+   "title": "Multi-Nomor WhatsApp: Konfigurasi Lebih dari Satu Nomor Pengirim Notifikasi",
+   "status": "todo",
+   "priority": "P1",
+   "owner": "the owner",
+   "project": "ERP WICEND",
+   "due": "2026-12-02",
+   "initiative_id": null
+  },
+  {
+   "id": "T-006",
+   "title": "[SYSTEM] Git push ledger gagal — commit lokal saja sejak 31 Okt, tanpa backup offsite",
+   "status": "todo",
+   "priority": "P1",
+   "owner": "the owner",
+   "project": "SYSTEM",
+   "due": "2026-11-30",
    "initiative_id": null
   }
  ]

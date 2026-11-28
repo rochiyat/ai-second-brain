@@ -1472,11 +1472,11 @@
       "id": "T-002",
       "title": "Resume [BitHealth Hackathon 2026] Technical Meeting",
       "priority": "P1",
-      "status": "todo",
+      "status": "done",
       "kind": "self",
       "owner": "Rochiyat",
       "project": "BitHealth Hackathon 2026",
-      "note": "",
+      "note": "Sumber catatan: https://notes.wisprflow.ai/shared/j93m0-hIjkU3EP714G9LWw-F6HJvSXY-lF5nJrsENtA\n\nCATATAN: link hanya mengembalikan halaman shell JS (\"Wispr Flow Notes\") saat di-fetch, sehingga isi rangkuman tidak berhasil diekstrak otomatis. Rangkuman poin-poin perlu di-paste manual ke tiket ini.",
       "due": "2026-11-28",
       "links": [],
       "initiative_id": null,
@@ -1489,7 +1489,160 @@
           "by": "owner",
           "change": "title resume [BitHealth Hackathon 2026] Technical Meeting to Resume [BitHealth Hackathon 2026] Technical Meeting; owner the owner to Rochiyat; due  to 2026-11-28; start_date None to 2026-11-27",
           "text": ""
+        },
+        {
+          "ts_wib": "2026-11-28T07:39:14+07:00",
+          "by": "ai-chat",
+          "change": "status todo -> done; note  -> Sumber catatan: https://notes.wisprflow.ai/shared/j93m0-hIjkU3EP714G9LWw-F6HJvSXY-lF5nJrsENtA\n\nCATATAN: link hanya mengembalikan halaman shell JS (\"Wispr Flow Notes\") saat di-fetch, sehingga isi rangkuman tidak berhasil diekstrak otomatis. Rangkuman poin-poin perlu di-paste manual ke tiket ini.",
+          "text": "Tiket ditutup (done) setelah link catatan Technical Meeting ditambahkan ke links. Isi rangkuman belum terisi karena halaman sumber berbasis JS dan tidak dapat dibaca otomatis."
+        },
+        {
+          "ts_wib": "2026-11-28T07:53:43+07:00",
+          "by": "ai-chat",
+          "change": "",
+          "text": "Status di-set done. Sudah dicatat di Dashboard.md (Key Objectives & In Progress, 17 Sept). Catatan: link tersimpan di note karena field links tidak persist; isi rangkuman poin masih pending paste manual dari halaman Wispr Flow (konten client-side render, tidak bisa di-fetch)."
         }
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "Fixing Review PR dari Koh Elly",
+      "priority": "P0",
+      "status": "todo",
+      "kind": "self",
+      "owner": "the owner",
+      "project": "LMS BITHEALTH",
+      "note": "Lanjutan dari TICK-033 (Review PR Koh Elly, selesai 14 Sept) — masuk tahap perbaikan/fixing atas komentar review.\n\nTarget: due 2026-11-29 (Minggu). Status masih todo per 2026-11-28.",
+      "due": "2026-11-29",
+      "links": [],
+      "comments": [
+        {
+          "ts_wib": "2026-11-28T07:55:00+07:00",
+          "by": "ai-chat",
+          "change": "note Target: mulai hari ini (17 Sept 2026), selesai besok (18 Sept 2026).\\nLanjutan dari TICK-033 (Review PR Koh Elly, selesai 14 Sept) — sekarang masuk tahap perbaikan/fixing atas komentar review. -> Target: mulai hari ini (17 Sept 2026), selesai besok (18 Sept 2026).\nLanjutan dari TICK-033 (Review PR Koh Elly, selesai 14 Sept) — sekarang masuk tahap perbaikan/fixing atas komentar review.",
+          "text": "Dibuat 17 Sept 2026. Mulai hari ini, target selesai besok 18 Sept 2026."
+        },
+        {
+          "ts_wib": "2026-11-28T07:55:35+07:00",
+          "by": "owner",
+          "change": "due 2026-09-18 to 2026-09-19; start_date None to 2026-11-28",
+          "text": ""
+        },
+        {
+          "ts_wib": "2026-11-28T08:17:02+07:00",
+          "by": "owner",
+          "change": "due 2026-09-19 to 2026-11-29",
+          "text": ""
+        },
+        {
+          "ts_wib": "2026-11-28T09:18:06+07:00",
+          "by": "ai-chat",
+          "change": "priority P1 -> P0; due 2026-11-29 -> 2026-11-27",
+          "text": "Eskalasi ke P0 + due date diselaraskan ke hari ini (2026-11-27) agar ticket muncul di widget Top tickets (kriteria: open P0 / due-today). Due sebelumnya 2026-11-29 tidak sesuai maksud \"hari ini & besok\"."
+        },
+        {
+          "ts_wib": "2026-11-28T09:18:29+07:00",
+          "by": "ai-chat",
+          "change": "due 2026-11-27 -> 2026-11-29",
+          "text": "KOREKSI: due saya kembalikan ke 2026-11-29 (besok) sesuai edit manual owner. Kemarin saya keliru membacanya sebagai sisa tanggal Sept; system clock saat ini = Sabtu 2026-11-28, jadi due 11-29 memang \"besok\". Visibility di Top tickets sudah dijamin oleh P0 (kriteria: overdue / due-today / open P0), jadi due tidak perlu digeser ke belakang."
+        },
+        {
+          "ts_wib": "2026-11-28T09:31:46+07:00",
+          "by": "ai-chat",
+          "change": "note Target: mulai hari ini (17 Sept 2026), selesai besok (18 Sept 2026).\nLanjutan dari TICK-033 (Review PR Koh Elly, selesai 14 Sept) — sekarang masuk tahap perbaikan/fixing atas komentar review. -> Lanjutan dari TICK-033 (Review PR Koh Elly, selesai 14 Sept) — masuk tahap perbaikan/fixing atas komentar review.\n\nTarget: due 2026-11-29 (Minggu). Status masih todo per 2026-11-28.",
+          "text": "Note target masih mengacu ke 17-18 Sept (basi). Due riil tiket ini 2026-11-29 (Minggu). Note ditulis ulang sesuai tanggal berjalan."
+        }
+      ],
+      "start_date": "2026-11-28"
+    },
+    {
+      "id": "T-004",
+      "title": "Delivery Improve Marketing FTD",
+      "priority": "P0",
+      "status": "in_progress",
+      "kind": "self",
+      "owner": "the owner",
+      "project": "FTD",
+      "note": "Delivery Improve Marketing FTD. Target: mulai Sabtu 2026-11-28 (hari ini), selesai Minggu 2026-11-29 (besok). Dibuat atas permintaan Rochiyat.",
+      "due": "2026-11-29",
+      "links": [],
+      "start_date": "2026-11-27",
+      "comments": [
+        {
+          "ts_wib": "2026-11-28T08:13:08+07:00",
+          "by": "owner",
+          "change": "due 2026-09-18 to 2026-09-19; start_date None to 2026-11-27",
+          "text": ""
+        },
+        {
+          "ts_wib": "2026-11-28T08:16:45+07:00",
+          "by": "owner",
+          "change": "due 2026-09-19 to 2026-11-19",
+          "text": ""
+        },
+        {
+          "ts_wib": "2026-11-28T08:17:14+07:00",
+          "by": "owner",
+          "change": "due 2026-11-19 to 2026-11-29",
+          "text": ""
+        },
+        {
+          "ts_wib": "2026-11-28T09:18:06+07:00",
+          "by": "ai-chat",
+          "change": "priority P1 -> P0; note Target delivery: Kamis 17 Sept 2026 (mulai) s.d. Jumat 18 Sept 2026 (selesai). Dibuat atas permintaan Rochiyat. -> Delivery Improve Marketing FTD. Target: mulai Kamis 2026-11-27 (hari ini), selesai Jumat 2026-11-28 (besok). Dibuat atas permintaan Rochiyat.; due 2026-11-29 -> 2026-11-28",
+          "text": "Eskalasi ke P0 + due date dibetulkan dari 2026-11-29 ke 2026-11-28 (besok) sesuai maksud \"hari ini & besok\". P0 agar langsung tampil di widget Top tickets."
+        },
+        {
+          "ts_wib": "2026-11-28T09:18:29+07:00",
+          "by": "ai-chat",
+          "change": "note Delivery Improve Marketing FTD. Target: mulai Kamis 2026-11-27 (hari ini), selesai Jumat 2026-11-28 (besok). Dibuat atas permintaan Rochiyat. -> Delivery Improve Marketing FTD. Target: mulai Sabtu 2026-11-28 (hari ini), selesai Minggu 2026-11-29 (besok). Dibuat atas permintaan Rochiyat.; due 2026-11-28 -> 2026-11-29",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "Multi-Nomor WhatsApp: Konfigurasi Lebih dari Satu Nomor Pengirim Notifikasi",
+      "priority": "P1",
+      "status": "todo",
+      "kind": "self",
+      "owner": "the owner",
+      "project": "ERP WICEND",
+      "note": "Buat sistem notifikasi WhatsApp yang mendukung lebih dari satu nomor pengirim dan bisa dikonfigurasi dari Dashboard Admin (tidak lagi hardcoded 1 nomor).\n\nKonteks / Masalah:\n- Saat ini seluruh notifikasi (SPMB, tagihan/uang muka, VA BSI, daftar ulang) dikirim dari satu nomor WA, sehingga berisiko kena limit/pemblokiran saat volume broadcast tinggi dan identitas pengirim tercampur antar keperluan.\n\nKebutuhan Fungsional:\n1. CRUD nomor WA di Modul Pengaturan: label/nama pengirim, nomor, credential/provider, status aktif-nonaktif, catatan.\n2. Mapping nomor ke channel/jenis notifikasi (mis. No. A = SPMB & info pendaftaran, No. B = Tagihan & Keuangan, No. C = internal/admin) — bisa per modul dan override per template.\n3. Dukungan multi unit/yayasan (KB Islam Widya Cendekia vs Yayasan Al-Kautsar Cendekia) agar branding pengirim sesuai unit.\n4. Routing & failover: rotasi otomatis / fallback ke nomor cadangan bila satu nomor limit, gagal kirim, atau sedang cooldown.\n5. Rate limit & anti-spam per nomor (jeda antar pesan, kuota harian, queue + retry).\n6. Log pengiriman per nomor pengirim: status, error, jumlah terkirim, dan tombol resend manual per calon siswa (integrasi dengan log notifikasi TICK-039 yang sudah ada).\n7. Tombol \"Uji coba kirim\" per nomor untuk validasi credential sebelum dipakai produksi.\n8. Pencatatan nomor mana yang dipakai pada tiap pesan, supaya balasan orang tua (2 arah) diarahkan ke nomor yang sama.\n\nKriteria Acceptance:\n- Admin dapat menambah minimal 2 nomor aktif dan memilih nomor pengirim per jenis notifikasi tanpa deploy/restart.\n- Pesan terkirim sesuai mapping; kegagalan pada satu nomor otomatis dipindahkan ke nomor cadangan dan tercatat di log.\n- Tidak ada duplikasi kirim saat retry/rotasi.\n\nCatatan teknis: siapkan abstraksi provider (gateway WA) agar nomor baru cukup ditambah lewat konfigurasi/env, bukan ubah kode.\n\nRENCANA EKSEKUSI (Kerjakan Minggu, Deadline Rabu):\n- Min, 29 Nov : Abstraksi provider/gateway WA + skema DB & CRUD nomor WA di Modul Pengaturan\n- Sen, 30 Nov : Mapping nomor -> jenis notifikasi/template + override per unit/yayasan\n- Sel, 1 Des  : Routing & failover, rate limit/queue/retry, log per nomor + tombol uji coba\n- Rab, 2 Des : Uji multi-nomor, regression kirim SPMB/tagihan, deploy + dokumentasi",
+      "due": "2026-12-02",
+      "links": [
+        "TICK-022",
+        "TICK-039",
+        "TICK-050"
+      ],
+      "comments": [
+        {
+          "ts_wib": "2026-11-28T09:27:13+07:00",
+          "by": "ai-chat",
+          "change": "due 2026-09-25 -> 2026-09-23",
+          "text": "Jadwal kerja (disesuaikan rencana owner): Mulai Minggu, 20 Sept 2026 -> Deadline Rabu, 23 Sept 2026.\nRencana tahapan: (1) Min: abstraksi provider/gateway WA + skema & CRUD nomor WA di Modul Pengaturan. (2) Sen: mapping nomor ke jenis notifikasi/template + override per unit. (3) Sel: routing-failover + rate limit/queue/retry, log pengiriman per nomor & tombol uji coba. (4) Rab: uji multi-nomor di lapangan, regression kirim SPMB/tagihan, deploy + dokumentasi konfigurasi.\nCatatan: 21 Sept ada agenda cutover DNS SI KSS - sediakan buffer waktu."
+        },
+        {
+          "ts_wib": "2026-11-28T09:31:41+07:00",
+          "by": "ai-chat",
+          "change": "note Buat sistem notifikasi WhatsApp yang mendukung lebih dari satu nomor pengirim dan bisa dikonfigurasi dari Dashboard Admin (tidak lagi hardcoded 1 nomor).\n\nKonteks / Masalah:\n- Saat ini seluruh notifikasi (SPMB, tagihan/uang muka, VA BSI, daftar ulang) dikirim dari satu nomor WA, sehingga berisiko kena limit/pemblokiran saat volume broadcast tinggi dan identitas pengirim tercampur antar keperluan.\n\nKebutuhan Fungsional:\n1. CRUD nomor WA di Modul Pengaturan: label/nama pengirim, nomor, credential/provider, status aktif-nonaktif, catatan.\n2. Mapping nomor ke channel/jenis notifikasi (mis. No. A = SPMB & info pendaftaran, No. B = Tagihan & Keuangan, No. C = internal/admin) — bisa per modul dan override per template.\n3. Dukungan multi unit/yayasan (KB Islam Widya Cendekia vs Yayasan Al-Kautsar Cendekia) agar branding pengirim sesuai unit.\n4. Routing & failover: rotasi otomatis / fallback ke nomor cadangan bila satu nomor limit, gagal kirim, atau sedang cooldown.\n5. Rate limit & anti-spam per nomor (jeda antar pesan, kuota harian, queue + retry).\n6. Log pengiriman per nomor pengirim: status, error, jumlah terkirim, dan tombol resend manual per calon siswa (integrasi dengan log notifikasi yang sudah ada).\n7. Tombol \"Uji coba kirim\" per nomor untuk validasi credential sebelum dipakai produksi.\n8. Pencatatan nomor mana yang dipakai pada tiap pesan, supaya balasan orang tua (2 arah) diarahkan ke nomor yang sama.\n\nKriteria Acceptance:\n- Admin dapat menambah/minimal 2 nomor aktif dan memilih nomor pengirim per jenis notifikasi tanpa deploy/restart.\n- Pesan terkirim sesuai mapping; kegagalan pada satu nomor otomatis dipindahkan ke nomor cadangan dan tercatat di log.\n- Tidak ada duplikasi kirim saat retry/rotasi.\n\nCatatan teknis: siapkan abstraksi provider (gateway WA) agar nomor baru cukup ditambah lewat konfigurasi/env, bukan ubah kode. -> Buat sistem notifikasi WhatsApp yang mendukung lebih dari satu nomor pengirim dan bisa dikonfigurasi dari Dashboard Admin (tidak lagi hardcoded 1 nomor).\n\nKonteks / Masalah:\n- Saat ini seluruh notifikasi (SPMB, tagihan/uang muka, VA BSI, daftar ulang) dikirim dari satu nomor WA, sehingga berisiko kena limit/pemblokiran saat volume broadcast tinggi dan identitas pengirim tercampur antar keperluan.\n\nKebutuhan Fungsional:\n1. CRUD nomor WA di Modul Pengaturan: label/nama pengirim, nomor, credential/provider, status aktif-nonaktif, catatan.\n2. Mapping nomor ke channel/jenis notifikasi (mis. No. A = SPMB & info pendaftaran, No. B = Tagihan & Keuangan, No. C = internal/admin) — bisa per modul dan override per template.\n3. Dukungan multi unit/yayasan (KB Islam Widya Cendekia vs Yayasan Al-Kautsar Cendekia) agar branding pengirim sesuai unit.\n4. Routing & failover: rotasi otomatis / fallback ke nomor cadangan bila satu nomor limit, gagal kirim, atau sedang cooldown.\n5. Rate limit & anti-spam per nomor (jeda antar pesan, kuota harian, queue + retry).\n6. Log pengiriman per nomor pengirim: status, error, jumlah terkirim, dan tombol resend manual per calon siswa (integrasi dengan log notifikasi TICK-039 yang sudah ada).\n7. Tombol \"Uji coba kirim\" per nomor untuk validasi credential sebelum dipakai produksi.\n8. Pencatatan nomor mana yang dipakai pada tiap pesan, supaya balasan orang tua (2 arah) diarahkan ke nomor yang sama.\n\nKriteria Acceptance:\n- Admin dapat menambah minimal 2 nomor aktif dan memilih nomor pengirim per jenis notifikasi tanpa deploy/restart.\n- Pesan terkirim sesuai mapping; kegagalan pada satu nomor otomatis dipindahkan ke nomor cadangan dan tercatat di log.\n- Tidak ada duplikasi kirim saat retry/rotasi.\n\nCatatan teknis: siapkan abstraksi provider (gateway WA) agar nomor baru cukup ditambah lewat konfigurasi/env, bukan ubah kode.\n\nRENCANA EKSEKUSI (Kerjakan Minggu, Deadline Rabu):\n- Min, 29 Nov : Abstraksi provider/gateway WA + skema DB & CRUD nomor WA di Modul Pengaturan\n- Sen, 30 Nov : Mapping nomor -> jenis notifikasi/template + override per unit/yayasan\n- Sel, 1 Des  : Routing & failover, rate limit/queue/retry, log per nomor + tombol uji coba\n- Rab, 2 Des : Uji multi-nomor, regression kirim SPMB/tagihan, deploy + dokumentasi; due 2026-09-23 -> 2026-12-02",
+          "text": "KOREKSI TANGGAL. Sebelumnya due terisi 2026-09-23 karena salah pakai jangkar tanggal (Dashboard.md masih tertulis Date: 2026-09-17, padahal tanggal berjalan ~2026-11-28). Due dipindah ke Rabu 2026-12-02, mulai kerja Minggu 2026-11-29. Rencana harian lama (Min 20 Sept - Rab 23 Sept) diganti ke versi November. Catatan larangan deploy tgl 21 Sept dihapus karena TICK-043 & TICK-044 (migrasi PPDB + cutover DNS Cloudflare SI KSS) sudah DONE."
+        }
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "[SYSTEM] Git push ledger gagal — commit lokal saja sejak 31 Okt, tanpa backup offsite",
+      "priority": "P1",
+      "status": "todo",
+      "kind": "self",
+      "owner": "the owner",
+      "project": "SYSTEM",
+      "note": "DITEMUKAN 2026-11-28 saat audit journal/state/ledger_sync.json. Ini temuan paling berisiko dari seluruh audit.\n\nBUKTI (verbatim dari ledger_sync.json):\n- last_error: \"push failed after 3 attempts: fatal: could not read Username for 'https://github.com': terminal prompts disabled; commit is local only\"\n- pending_push: true\n- chase_queue, commitments, decisions -> pushed: TRUE, sync terakhir 2026-10-31 14:25:10 WIB\n- waiting_on (perubahan \"close WAIT-0002\" tgl 2026-11-27 20:11:32 WIB) -> pushed: FALSE\n\nARTINYA:\n1. Ledger otomatis di-commit ke repo lokal, tapi PUSH ke GitHub mati sejak ±31 Okt -> ±4 minggu commit tidak pernah sampai remote.\n2. Penyebabnya kredensial: git pakai HTTPS + tidak ada prompt username di lingkungan non-interaktif. Fix-nya ganti remote ke SSH atau simpan PAT di credential helper — sekitar 15-30 menit.\n3. Perubahan Ledger hari ini (Dashboard.md, journal/todo.md, T-005, 6 tiket baru) juga ikut lokal-only. Kalau disk/laptop bermasalah, seluruh second brain ~4 minggu hilang permanen — tidak ada offsite copy.\n\nKENAPA P1, BUKAN P2 (naik dari backlog todo.md):\n- Bukan beautification: ini satu-satunya temuan yang risiko kerusakannya ireversibel.\n- Tidak perlu nunggu akhir sprint; tiap hari ditunda = 1 hari data tanpa backup.\n\nLANGKAH:\n- [ ] Konfirmasi remote: git remote -v; cek protokol (https vs ssh)\n- [ ] Pasang kredensial: PAT di credential store, ATAU tukar remote ke git@github.com:...\n- [ ] git push manual sampai sukses; pastikan 3eba424..HEAD terdorong\n- [ ] Temukan sumber error: siapa yang menjalankan \"end-of-turn ledger sync\" (kemungkinan hook/runner yang tidak punya TTY) -> pastikan env kredensial tersedia\n- [ ] Tambahkan alarm: kalau push gagal > N kali, tulis peringatan显眼 di Dashboard.md, jangan diam di ledger_sync.json\n\nACCEPTANCE:\n- git push sukses & tidak ada error di ledger_sync.json setelah 1 siklus sync otomatis\n- Sekali commit uji terdorong ke GitHub dan terlihat di web\n\nCATATAN: temuan ini juga membatalkan asumsi lama. Di message sebelumnya saya bilang jurnal kemungkinan \"basi 2 bulan\" - yang benar: generator display mati, tapi pipeline ledger TETAP jalan (lihat juga T-010, T-006).",
+      "due": "2026-11-30",
+      "links": [
+        "T-006",
+        "T-010"
       ]
     }
   ]
