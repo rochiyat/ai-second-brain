@@ -57,6 +57,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -100,6 +101,9 @@ WIB = timezone(timedelta(hours=7))
 GIT_LOCAL_TIMEOUT = 20
 GIT_NET_TIMEOUT = 30
 DEFAULT_FETCH_MAX_AGE = 45.0
+PUSH_FAILURE_ALARM_THRESHOLD = 3
+DASHBOARD_ALARM_START = '<!-- LEDGER_SYNC_ALARM_START -->'
+DASHBOARD_ALARM_END = '<!-- LEDGER_SYNC_ALARM_END -->'
 
 # The ledgers this module knows how to propagate. Key = lock name used by
 # ledger_lock.py, so the two stay in step.
@@ -191,6 +195,55 @@ def save_heartbeat(data):
         json.dump(data, f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write('\n')
     os.replace(tmp, HEARTBEAT)
+
+def update_dashboard_push_alarm(failures, last_error=None,
+                                threshold=PUSH_FAILURE_ALARM_THRESHOLD):
+    """Write or clear a prominent sync-failure banner in Dashboard.md."""
+    dash_path = os.path.join(BASE_DIR, 'Dashboard.md')
+    if not os.path.exists(dash_path):
+        return
+    try:
+        with open(dash_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+    except OSError:
+        return
+
+    pattern = re.compile(
+        re.escape(DASHBOARD_ALARM_START) + r'.*?' + re.escape(DASHBOARD_ALARM_END) + r'\n*',
+        re.DOTALL,
+    )
+
+    if failures >= threshold:
+        err_line = (last_error or 'unknown error').replace('\n', ' ').strip()[:220]
+        block = (
+            f'{DASHBOARD_ALARM_START}\n'
+            f'> [!CAUTION]\n'
+            f'> **SYNC ALARM: `git push` gagal {failures}x berturut-turut!**\n'
+            f'> Perubahan ledger hanya tersimpan lokal dan **BELUM** ter-backup ke GitHub.\n'
+            f'> Error terakhir ({now_wib()}): `{err_line}`\n'
+            f'> Cek kredensial Git atau jalankan `python3 .agent/scripts/ledger_sync.py status`.\n'
+            f'{DASHBOARD_ALARM_END}\n\n'
+        )
+        if pattern.search(content):
+            new_content = pattern.sub(lambda _m: block, content, count=1)
+        else:
+            m = re.match(r'^(#[^\n]*\n+)', content)
+            if m:
+                new_content = content[:m.end()] + block + content[m.end():]
+            else:
+                new_content = block + content
+    elif failures == 0:
+        if not pattern.search(content):
+            return
+        new_content = pattern.sub('', content, count=1)
+    else:
+        return
+
+    if new_content != content:
+        tmp = dash_path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(new_content)
+        os.replace(tmp, dash_path)
 
 def disabled():
     return os.environ.get('LEDGER_SYNC_DISABLE') == '1'
@@ -946,7 +999,21 @@ def _do_sync(ledger, reason, verbose=False, do_push=True):
     hb['pending_push'] = bool(git_result.get('committed')
                               and not git_result.get('pushed'))
     hb['last_sync_wib'] = entry['last_sync_wib']
+    push_failed = bool(
+        git_result.get('error')
+        or (git_result.get('committed') and not git_result.get('pushed'))
+        or ('local only' in (git_result.get('note') or ''))
+    )
+    if push_failed:
+        hb['consecutive_push_failures'] = int(hb.get('consecutive_push_failures') or 0) + 1
+    elif git_result.get('pushed') or not do_push:
+        if git_result.get('pushed'):
+            hb['consecutive_push_failures'] = 0
     save_heartbeat(hb)
+    update_dashboard_push_alarm(
+        int(hb.get('consecutive_push_failures') or 0),
+        hb.get('last_error') or git_result.get('note'),
+    )
 
     # The heartbeat write above dirties journal/state again, so it has to be
     # committed too or the file stays permanently dirty.
